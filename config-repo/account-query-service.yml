@@ -45,6 +45,7 @@ nexuspay:
 
 resilience4j:
   circuitbreaker:
+    circuit-breaker-aspect-order: 1
     instances:
       ledgerAuthoritative:
         sliding-window-size: 6
@@ -53,6 +54,7 @@ resilience4j:
         wait-duration-in-open-state: 10s
         permitted-number-of-calls-in-half-open-state: 2
   bulkhead:
+    bulkhead-aspect-order: 2
     instances:
       ledgerAuthoritative:
         max-concurrent-calls: 10
