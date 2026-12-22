@@ -1,0 +1,60 @@
+syntax = "proto3";
+
+package nexuspay.ledger.v1;
+
+option java_multiple_files = true;
+option java_package = "io.nexuspay.grpc.ledger.v1";
+option java_outer_classname = "LedgerProto";
+
+service LedgerGrpcService {
+  rpc GetAccountBalance (GetAccountBalanceRequest) returns (GetAccountBalanceResponse);
+  rpc GetTransferStatus (GetTransferStatusRequest) returns (GetTransferStatusResponse);
+  rpc CheckSufficientFunds (CheckSufficientFundsRequest) returns (CheckSufficientFundsResponse);
+}
+
+message GetAccountBalanceRequest {
+  string account_id = 1;
+}
+
+message GetAccountBalanceResponse {
+  string account_id = 1;
+  string account_number = 2;
+  string owner_name = 3;
+  string currency = 4;
+  // Decimal string representation to preserve exact scale and avoid IEEE 754 rounding issues.
+  string balance = 5;
+  string status = 6;
+  int64 version = 7;
+  // ISO-8601 UTC timestamp.
+  string updated_at = 8;
+}
+
+message GetTransferStatusRequest {
+  string transfer_id = 1;
+}
+
+message GetTransferStatusResponse {
+  string transfer_id = 1;
+  string source_account_id = 2;
+  string destination_account_id = 3;
+  string amount = 4;
+  string currency = 5;
+  string status = 6;
+  string idempotency_key = 7;
+  string correlation_id = 8;
+  string created_at = 9;
+}
+
+message CheckSufficientFundsRequest {
+  string account_id = 1;
+  string amount = 2;
+  string currency = 3;
+}
+
+message CheckSufficientFundsResponse {
+  string account_id = 1;
+  bool sufficient = 2;
+  string available_balance = 3;
+  string requested_amount = 4;
+  string currency = 5;
+}
