@@ -3,8 +3,15 @@ package io.nexuspay.query.grpc;
 import io.github.resilience4j.circuitbreaker.CircuitBreakerConfig;
 import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
 import io.github.resilience4j.spring6.circuitbreaker.configure.CircuitBreakerAspect;
-import io.github.resilience4j.spring6.circuitbreaker.configure.CircuitBreakerAspectExt;
 import io.github.resilience4j.spring6.circuitbreaker.configure.CircuitBreakerConfigurationProperties;
+import io.github.resilience4j.spring6.fallback.DefaultFallbackDecorator;
+import io.github.resilience4j.spring6.fallback.FallbackDecorators;
+import io.github.resilience4j.spring6.fallback.FallbackExecutor;
+import io.github.resilience4j.spring6.spelresolver.DefaultSpelResolver;
+import io.github.resilience4j.spring6.spelresolver.SpelResolver;
+import org.springframework.beans.factory.BeanFactory;
+import org.springframework.core.StandardReflectionParameterNameDiscoverer;
+import org.springframework.expression.spel.standard.SpelExpressionParser;
 import io.grpc.ManagedChannel;
 import io.grpc.Metadata;
 import io.grpc.Server;
@@ -273,9 +280,27 @@ class LedgerGrpcClientTest {
         }
 
         @Bean
-        CircuitBreakerAspect circuitBreakerAspect(CircuitBreakerRegistry registry) {
+        SpelResolver spelResolver(BeanFactory beanFactory) {
+            return new DefaultSpelResolver(
+                    new SpelExpressionParser(),
+                    new StandardReflectionParameterNameDiscoverer(),
+                    beanFactory
+            );
+        }
+
+        @Bean
+        FallbackExecutor fallbackExecutor(SpelResolver spelResolver) {
+            return new FallbackExecutor(spelResolver, new FallbackDecorators(List.of(new DefaultFallbackDecorator())));
+        }
+
+        @Bean
+        CircuitBreakerAspect circuitBreakerAspect(
+                CircuitBreakerRegistry registry,
+                FallbackExecutor fallbackExecutor,
+                SpelResolver spelResolver
+        ) {
             CircuitBreakerConfigurationProperties props = new CircuitBreakerConfigurationProperties();
-            return new CircuitBreakerAspect(props, registry, List.of(), null, null);
+            return new CircuitBreakerAspect(props, registry, List.of(), fallbackExecutor, spelResolver);
         }
 
         @Bean
