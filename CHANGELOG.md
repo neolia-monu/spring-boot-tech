@@ -8,8 +8,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Planned
-- `v0.4.0`: `settlement-batch-service` (Spring Batch fault-tolerant reconciliation), Chaos Monkey 4.0.0 assaults, multi-stage Dockerfiles & GitHub Actions CI
 - `v1.0.0`: Full-stack verification, documentation polish, and GA release
+
+## [0.4.0] - 2026-12-22
+
+### Added
+- `settlement-batch-service` (`8083`): Fault-tolerant Spring Batch 6 chunked daily settlement & reconciliation job (`dailySettlementJob`) with PostgreSQL + Flyway, skip/retry policies (`InvalidSettlementException` skipLimit 10, `TransientSettlementException` retryLimit 3), `SkipListener` / `JobExecutionListener` Micrometer metrics, REST API (`POST /api/v1/settlements/run`, `GET /api/v1/settlements/executions/{id}`, `GET /api/v1/settlements/batches`), and disabled-by-default nightly schedule.
+- Chaos Monkey `4.0.0` (`chaos-monkey` profile) integrated with Resilience4j `@CircuitBreaker` (`clearingHouse`) and `scripts/chaos-demo.ps1` assault/observability helper.
+- Shared optimized multi-stage Dockerfile (`docker/dockerfiles/service.Dockerfile`, Java 21 Alpine builder + non-root Temurin 21 JRE Alpine runtime, `HEALTHCHECK`, `-XX:MaxRAMPercentage=75.0`) and service guide (`docker/dockerfiles/README.md`).
+- GitHub Actions CI workflow (`.github/workflows/ci.yml`) running `mvn -B verify` with JDK 21 Temurin + Maven cache and `docker-compose config --quiet`.
+
+### Fixed & Verified
+- Updated `docker/dockerfiles/service.Dockerfile` `org.opencontainers.image.source` label to `https://github.com/neolia-monu/spring-boot-tech`.
+- Full 8-module reactor `mvn -B verify`: **73 passed, 0 failed, 0 errors, 0 skipped** (61 unit + 12 real Testcontainers 2.0.5 ITs).
+- `docker-compose config --quiet`: exit 0.
 
 ## [0.3.0] - 2026-12-22
 
