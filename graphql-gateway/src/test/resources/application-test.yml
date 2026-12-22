@@ -1,0 +1,52 @@
+spring:
+  cloud:
+    config:
+      enabled: false
+    consul:
+      enabled: false
+      discovery:
+        enabled: false
+    loadbalancer:
+      enabled: false
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: http://localhost:9000/.well-known/jwks.json
+
+nexuspay:
+  graphql:
+    security:
+      enabled: false
+    limits:
+      max-depth: 6
+      max-complexity: 50
+    services:
+      account-query-url: http://localhost:18082
+      ledger-url: http://localhost:18081
+      settlement-url: http://localhost:18083
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      accountQuery:
+        sliding-window-size: 4
+        minimum-number-of-calls: 2
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+        ignore-exceptions:
+          - org.springframework.web.client.HttpClientErrorException$NotFound
+      ledger:
+        sliding-window-size: 4
+        minimum-number-of-calls: 2
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+        ignore-exceptions:
+          - org.springframework.web.client.HttpClientErrorException$NotFound
+      settlementBatch:
+        sliding-window-size: 4
+        minimum-number-of-calls: 2
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+        ignore-exceptions:
+          - org.springframework.web.client.HttpClientErrorException$NotFound

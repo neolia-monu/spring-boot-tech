@@ -1,0 +1,85 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key"])
+
+type Query {
+  account(id: ID!): Account
+  transfer(id: ID!): Transfer
+  settlementBatches(settlementDate: String): [SettlementBatch!]!
+  platformOverview(accountId: ID!, transferId: ID, settlementDate: String): PlatformOverview!
+}
+
+type Account @key(fields: "id") {
+  id: ID!
+  accountNumber: String!
+  ownerName: String!
+  currency: String!
+  balance: String!
+  status: String!
+  ledgerVersion: Int!
+  updatedAt: String
+  stale: Boolean!
+  dataFreshness: String!
+  source: String!
+  recentTransfers: [StatementEntry!]!
+}
+
+type StatementEntry {
+  id: ID!
+  transferId: ID!
+  counterpartyAccountId: ID
+  direction: String!
+  amount: String!
+  currency: String!
+  balanceAfter: String!
+  description: String
+  correlationId: String
+  occurredAt: String
+  transfer: Transfer
+}
+
+type Transfer @key(fields: "id") {
+  id: ID!
+  sourceAccountId: ID!
+  destinationAccountId: ID!
+  amount: String!
+  currency: String!
+  description: String
+  status: String!
+  idempotencyKey: String
+  correlationId: String
+  createdAt: String
+  entries: [LedgerEntry!]!
+  sourceAccount: Account
+  destinationAccount: Account
+}
+
+type LedgerEntry {
+  id: ID!
+  accountId: ID!
+  entryType: String!
+  amount: String!
+  currency: String!
+  balanceAfter: String!
+  createdAt: String
+  account: Account
+}
+
+type SettlementBatch @key(fields: "id") {
+  id: ID!
+  settlementDate: String!
+  jobExecutionId: Int!
+  currency: String!
+  itemCount: Int!
+  totalAmount: String!
+  skippedCount: Int!
+  status: String!
+  createdAt: String
+}
+
+type PlatformOverview {
+  account: Account
+  transfer: Transfer
+  settlementBatches: [SettlementBatch!]!
+  serviceStatus: String!
+  degradedServices: [String!]!
+}

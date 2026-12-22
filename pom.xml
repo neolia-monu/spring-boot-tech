@@ -37,6 +37,7 @@
         <module>ledger-service</module>
         <module>account-query-service</module>
         <module>settlement-batch-service</module>
+        <module>graphql-gateway</module>
     </modules>
 
     <dependencyManagement>
