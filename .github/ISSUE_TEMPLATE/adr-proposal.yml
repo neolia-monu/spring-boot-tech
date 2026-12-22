@@ -1,0 +1,41 @@
+name: ADR Proposal
+description: Propose a new Architecture Decision Record (ADR) or amend an existing decision
+title: "[ADR] "
+labels: ["documentation", "architecture"]
+body:
+  - type: input
+    id: adr_number
+    attributes:
+      label: Proposed ADR Number / Supersedes
+      placeholder: e.g., ADR-010 (extends ADR-004)
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context & Problem Forces
+      placeholder: Describe the technical, operational, or compliance forces driving this decision.
+    validations:
+      required: true
+  - type: textarea
+    id: decision
+    attributes:
+      label: Proposed Decision
+      placeholder: State the decision clearly in 2-5 bullet points.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered & Trade-Offs
+      placeholder: Compare at least two alternatives across latency, consistency, complexity, and failure modes.
+    validations:
+      required: true
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Review Checklist
+      options:
+        - label: Links to relevant existing ADRs in `docs/adr/`
+        - label: Calls out negative consequences and operational risks honestly
+        - label: Includes verification criteria or rollback strategy

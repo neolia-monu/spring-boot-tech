@@ -3,6 +3,17 @@ description: Propose a new feature or user story with acceptance criteria and TD
 title: "[vX.Y.Z] "
 labels: ["user-story", "tdd"]
 body:
+  - type: dropdown
+    id: os
+    attributes:
+      label: Primary Verification OS
+      options:
+        - Linux
+        - macOS
+        - Windows
+        - Cross-Platform (Linux / macOS / Windows)
+    validations:
+      required: true
   - type: textarea
     id: story
     attributes:
@@ -26,8 +37,17 @@ body:
       placeholder: |
         - [ ] Red commit (`test(scope): ...`)
         - [ ] Green commit (`feat(scope): ...`)
+        - [ ] Integration / contract test passes
   - type: textarea
     id: architecture
     attributes:
       label: Architecture Tags (DDIA / CAP / 12-Factor)
       placeholder: Document relevant CAP guarantees, consistency trade-offs, and 12-Factor principles.
+  - type: checkboxes
+    id: readiness
+    attributes:
+      label: Story Readiness
+      options:
+        - label: Dependencies and target milestone are identified
+        - label: Works cleanly on Linux, macOS, and Windows developer environments
+        - label: Observability (metrics, tracing, structured logs) is accounted for
