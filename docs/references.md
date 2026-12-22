@@ -34,6 +34,9 @@ Curated primary documentation and standards referenced across the NexusPay platf
 - [Chaos Monkey for Spring Boot](https://codecentric.github.io/chaos-monkey-spring-boot/)
 
 ## Cloud-Native, Testing & Benchmarking
+- [Terraform Documentation](https://developer.hashicorp.com/terraform/docs)
+- [AWS Free Tier](https://aws.amazon.com/free/)
+- [Google Cloud Always Free Tier](https://cloud.google.com/free)
 - [Kubernetes Documentation](https://kubernetes.io/docs/home/)
 - [Helm v3 Documentation](https://helm.sh/docs/)
 - [Istio Service Mesh Documentation](https://istio.io/latest/docs/)

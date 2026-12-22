@@ -56,7 +56,7 @@ flowchart LR
     EUREKA["discovery-server (8761)<br/>Eureka Reference (AP)"] -.-> CFG
 ```
 
-## 2. Complete 12-Module Catalog
+## 2. Complete 13-Module Catalog
 
 | Module | Type | HTTP / gRPC Port | CAP Role | Responsibility |
 | :--- | :--- | :--- | :---: | :--- |
@@ -72,6 +72,7 @@ flowchart LR
 | `graphql-gateway` | Service | `8084` | Edge | Apollo Federation v2 gateway (`_entities`, `_service { sdl }`), depth (`6`) & complexity (`50`) guards, JWT + Resilience4j CB |
 | `fraud-scoring-service` | Service | `8085` | **AP** | Spring AI `2.1.1` hybrid fraud scoring sidecar (deterministic rules + `ChatClient`), consumes `ledger.events.v1`, emits `fraud.alerts.v1` |
 | `saga-orchestrator-service` | Service | `8086` | **AP+Comp** | Durable PostgreSQL cross-border saga orchestrator with automatic reverse compensation and `saga.events.v1` events |
+| `status-monitor-service` | Service *(internal ops only)* | `8095` | Ops | Internal-only SRE health & status monitor (not routed via `api-gateway`), virtual-thread polling across 10 services, incident log, Prometheus gauges, offline UI |
 
 ## 3. CP Write Path vs. AP Read Path (CQRS & Transactional Outbox)
 
@@ -137,3 +138,4 @@ See [`deploy/helm/nexuspay/README.md`](../deploy/helm/nexuspay/README.md) for th
 | [ADR-007](adr/ADR-007-debezium-cdc-outbox-relay.md) | Dual-Mode Outbox Relay: Polling vs Debezium WAL CDC |
 | [ADR-008](adr/ADR-008-grpc-inter-service-transport.md) | gRPC Inter-Service Transport & Correlation Propagation *(v1.2.0)* |
 | [ADR-009](adr/ADR-009-spring-ai-fraud-and-saga-orchestration.md) | Spring AI Fraud Sidecar Isolation & Distributed Saga Orchestration *(v1.4.0)* |
+| [ADR-010](adr/ADR-010-multicloud-free-tier-and-internal-status-monitor.md) | Multi-Cloud Free-Tier Terraform IaC (AWS/GCP) & Internal Status Monitor *(v2.1.0–v2.3.0)* |

@@ -15,9 +15,9 @@ NexusPay enforces **strict TDD** (`test(...)` commit before `feat(...)` commit),
 
 > **Prerequisite for `*IT.java`**: Docker Desktop / Docker Engine must be running. Maven Failsafe runs `**/*IT.java` during `verify`; Surefire runs `**/*Test.java` and `**/*Tests.java` during `test`.
 
-## 2. Full 12-Module Test Matrix (`v2.0.0` Verified: **120/120 Passed — 105 Unit + 15 IT**)
+## 2. Full 13-Module Test Matrix (`v2.3.0` Verified: **135/135 Passed — 119 Unit + 16 IT**)
 
-| Module | Unit Tests (`*Test.java`) | Integration Tests (`*IT.java` — Testcontainers `2.0.5`) | Count | Backing Containers Used |
+| Module | Unit Tests (`*Test.java`) | Integration Tests (`*IT.java` — Testcontainers `2.0.5` / HTTP) | Count | Backing Containers Used |
 | :--- | :--- | :--- | :---: | :--- |
 | `common-lib` | API constants, RFC 7807 `ApiProblemFactory`, `OutboxEvent` & idempotency contracts | — | **9 unit** | — |
 | `grpc-contracts` | Protobuf codegen (`protoc:4.36.2`, 13 messages) & `LedgerGrpcServiceGrpc` compilation | — | **compiled** | — *(added in `v1.2.0`)* |
@@ -31,7 +31,8 @@ NexusPay enforces **strict TDD** (`test(...)` commit before `feat(...)` commit),
 | `graphql-gateway` | `GraphQlFederationTest`, `GraphQlSecurityAndLimitsTest`, `GraphQlResilienceTest` | — | **12 unit** | — *(added in `v1.3.0`)* |
 | `fraud-scoring-service` | `DeterministicFraudRuleEngineTest`, `AiAnomalyEvaluatorTest`, `FraudScoringServiceTest` | `FraudScoringServiceIntegrationIT` | **11 unit + 1 IT** | `postgres:16-alpine`, `apache/kafka:3.9.0` *(added in `v1.4.0`)* |
 | `saga-orchestrator-service` | `CrossBorderSagaOrchestratorTest` | `SagaOrchestratorServiceIntegrationIT` | **5 unit + 1 IT** | `postgres:16-alpine`, `apache/kafka:3.9.0` *(added in `v1.4.0`)* |
-| **Total** | **105 unit tests** | **15 real Testcontainers `2.0.5` ITs** | **120 / 120** | **0 failed, 0 errors, 0 skipped** |
+| `status-monitor-service` | `HealthStatusAggregatorTest`, `InternalStatusControllerTest`, `InternalSecurityTest` | `StatusMonitorIntegrationIT` | **14 unit + 1 IT** | Embedded JDK `HttpServer` targets *(added in `v2.1.0`)* |
+| **Total** | **119 unit tests** | **16 integration tests** | **135 / 135** | **0 failed, 0 errors, 0 skipped** |
 
 ## 3. Spring Boot 4 & Testcontainers 2 Conventions
 

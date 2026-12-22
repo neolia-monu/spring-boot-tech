@@ -10,6 +10,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Future Roadmap
 - See open issues under the `Future Roadmap` milestone (Multi-Region Active-Active Replication & DR Drills, OpenTelemetry eBPF Profiling & Chaos Mesh, AsyncAPI Event Catalog & Consumer-Driven Contract Testing).
 
+## [2.3.0] - 2026-12-22
+
+### Added
+- **Multi-Cloud Free-Tier Terraform IaC (`deploy/terraform/`, Closes #29)**:
+  - Root Terraform configuration (`deploy/terraform/{main,variables,outputs,versions}.tf`) letting users choose `aws` or `gcp`, plus standalone entrypoints (`deploy/terraform/aws/`, `deploy/terraform/gcp/`) and reusable free-tier modules (`modules/aws-free-tier/`, `modules/gcp-free-tier/`) with bootstrap templates.
+  - Hardened network ingress: zero `0.0.0.0/0` exposure on internal ports (`8095`, `3000`, `5432`) — restricted to VPC/subnet and SSH/IAP tunneling.
+  - Cross-platform deployment scripts `scripts/deploy-cloud.sh` (LF, `100755`) and `scripts/deploy-cloud.ps1`, plus `Makefile` targets and [docs/cloud-deployment.md](docs/cloud-deployment.md).
+  - Updated `deploy/helm/nexuspay/values.yaml` (`status-monitor-service` port `8095`, `internalOnly: true`, `ClusterIP`) and `.github/workflows/ci.yml` (`terraform-validate` job wired into `release-packaging`).
+  - Added [ADR-010](docs/adr/ADR-010-multicloud-free-tier-and-internal-status-monitor.md).
+- **Release Docs & Test Matrix**: Updated [docs/testing.md](docs/testing.md) (`135/135` 13-module matrix), [docs/architecture.md](docs/architecture.md) (13 modules + `ADR-010`), [docs/references.md](docs/references.md) (Terraform, AWS Free Tier, GCP Always Free), and `README.md`.
+
+### Verified
+- **Full 13-Module Maven Reactor (`.\mvnw.cmd -B verify`)**: **135/135 passed, 0 failed, 0 errors, 0 skipped** (**119 unit + 16 integration tests**, 14/14 reactor projects `BUILD SUCCESS`, `06:57 min`).
+- **Spring Boot 4.2.1 Compliance**: `228` Java files scanned — `0` `@MockBean`/`@SpyBean`, `0` `com.fasterxml.jackson.databind` imports.
+- **Terraform (`hashicorp/terraform:1.10`)**: `fmt -check -recursive` exit `0`; `init -backend=false` + `validate` **PASS** on root, standalone `aws`, and standalone `gcp`.
+- **Docker Compose & RegressionGate**: `docker-compose config --quiet` (default + `--profile cdc`) exit `0`; `RegressionGate.java` exit `0` (PASS) / exit `1` (BREACH); `bash -n scripts/deploy-cloud.sh` and PowerShell AST parse clean; SnakeYAML `2.7` valid for `values.yaml` and `ci.yml`.
+
 ## [2.2.0] - 2026-12-22
 
 ### Added
