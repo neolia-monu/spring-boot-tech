@@ -10,6 +10,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Future Roadmap
 - See open issues under the `Future Roadmap` milestone (Multi-Region Active-Active Replication & DR Drills, OpenTelemetry eBPF Profiling & Chaos Mesh, AsyncAPI Event Catalog & Consumer-Driven Contract Testing).
 
+## [2.2.0] - 2026-12-22
+
+### Added
+- **Tech-Agnostic Performance, Load, Stress & Regression Testing Suite (`perf/`, Closes #27)**:
+  - **Normalized Schema (`perf/schema/perf-result.schema.json`)**: JSON Schema (draft 2020-12) covering `load`, `stress`, `soak`, `spike`, and `regression` runs usable from k6, JMeter, Gatling, Locust, Vegeta, Java, Go, Python, or Node.
+  - **k6 Suites**: `perf/k6/{load-test,stress-test,regression-gate}.js` configurable via env vars with `handleSummary()` emitting schema-compliant JSON.
+  - **Zero-Dependency `perf/RegressionGate.java`**: Single-file Java 21 CLI (`java perf/RegressionGate.java <baseline.json> <candidate.json>`) printing ASCII regression tables, optional `--out` diff JSON, exiting `0` on PASS and `1` on BREACH.
+  - **Sample Runs & Offline Bundle**: `perf/results/{baseline,candidate,candidate-regression,stress-run}.json` plus `sample-runs-bundle.js` for zero-CORS `file://` dashboard viewing.
+  - **Interactive Dark-Mode Performance Dashboard (`perf/dashboard/{index.html,styles.css,app.js}`)**: 100% offline-safe (zero external CDN URLs) with Overview, Load Testing, Stress & Breakpoint, Regression Diff, and Import JSON tabs, plus [docs/performance-testing.md](docs/performance-testing.md).
+- **Full-Fleet Prometheus Scraping & Provisioned Grafana Suite (`docker/`, Closes #28)**:
+  - Updated `docker/prometheus/prometheus.yml` to scrape all **11 runnable services** (including `status-monitor-service:8095`) with explicit `service` and `tier` labels.
+  - Added `docker/grafana/provisioning/dashboards/dashboards.yml` and mounted provisioning/dashboard directories in `docker-compose.yml`.
+  - Provisioned 2 Grafana dashboards (`schemaVersion: 39`, `$datasource`/`$tier`/`$service` variables): `nexuspay-platform-overview.json` (22 panels — Golden Signals RED/USE, Service Status Matrix, Resilience4j, Chaos, Fraud, Sagas) and `nexuspay-performance-regression.json` (13 panels — SLO burn, latency, HikariCP saturation, 429s, Kafka lag, Redis cache hit ratio, health check latency).
+  - Added usage guide [docs/grafana-monitoring.md](docs/grafana-monitoring.md).
+
+### Verified
+- `java perf/RegressionGate.java perf/results/baseline.json perf/results/candidate.json` **PASS** (exit `0`, p95 `-4.74%`, p99 `-6.24%`, RPS `+5.59%`, err `0.18%`); `candidate-regression.json` **BREACH** (exit `1`, p95 `+64.30%`, p99 `+118.11%`, RPS `-23.97%`, err `2.84%`).
+- All 7 JSON files & both YAML files parse cleanly (LF only); `node --check` passes for `app.js` & `sample-runs-bundle.js`; `docker-compose config --quiet` (default + `--profile cdc`) exit `0`; zero external CDN URLs in `perf/dashboard/*`.
+
 ## [2.1.0] - 2026-12-22
 
 ### Added
