@@ -8,7 +8,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Future Roadmap
-- See open issues #16–#21 under the `Future Roadmap` milestone (Debezium CDC, gRPC transport, Helm + Istio, GraphQL federation, Virtual Threads load benchmark, Spring AI fraud scoring agent).
+- See open issues #17–#22 under the `Future Roadmap` milestone (gRPC transport, Helm + Istio, GraphQL federation, Virtual Threads load benchmark, Spring AI fraud scoring agent, Distributed Saga Orchestrator & Compensation Engine).
+
+## [1.1.0] - 2026-12-22
+
+### Added
+- **Dual-Mode Outbox Relay** (`ledger-service`, Closes #16): `OutboxRelayMode` (`POLLING` | `CDC`) and `OutboxProperties` (`nexuspay.ledger.outbox.mode`, env `OUTBOX_MODE`, default `polling`). `OutboxRelayPublisher` is gated by `@ConditionalOnProperty` so `cdc` mode disables polling while `LedgerService` continues writing `outbox_events` atomically.
+- **`OutboxModeHealthIndicator`**: Exposes `/actuator/health` `outboxMode` details (`mode`, `topic`, `publicationName`, `pollingEnabled`).
+- **Flyway Logical Publication**: Added `V2__enable_cdc_outbox_publication.sql` (`ALTER TABLE outbox_events REPLICA IDENTITY DEFAULT` + idempotent `CREATE PUBLICATION nexuspay_outbox_pub FOR TABLE outbox_events`).
+- **Debezium Kafka Connect `cdc` Profile**: Updated `docker-compose.yml` (`postgres-primary` `wal_level=logical`, optional `debezium-connect` on `8085:8083`, `debezium-init`), added `docker/debezium/ledger-outbox-connector.json` (Debezium `PostgresConnector` + `EventRouter` SMT + `StringConverter` matching `LedgerEventsKafkaListener`), `docker/debezium/register-connector.sh`, and `.gitattributes` enforcing LF endings on `docker/debezium/*.sh`.
+- **Architecture Decision Record**: Added [ADR-007](docs/adr/ADR-007-debezium-cdc-outbox-relay.md) comparing polling vs Debezium WAL CDC (including replication slot/WAL bloat trade-offs and Debezium 2.7.3 `TIMESTAMPTZ` compatibility note) and cross-linked from `ADR-004`.
+- **Tests**: Added `OutboxModeConfigurationTest` (2 unit), `DebeziumConnectorConfigTest` (1 unit), and real Testcontainers `DebeziumOutboxCdcIT` (1 IT spanning `postgres:16-alpine`, `apache/kafka:3.9.0`, and `quay.io/debezium/connect:2.7.3.Final`).
+- **Future Roadmap**: Added Issue #22 (`[Roadmap] Distributed Saga Orchestrator & Compensation Engine for Cross-Border Settlements`) and cleaned up control-character typos in Issues #19 and #20.
+
+### Verified
+- Full 8-module Maven reactor (`mvn -B verify`): **77 passed, 0 failed, 0 errors, 0 skipped** (64 unit + 13 real Testcontainers 2.0.5 ITs).
+- `docker-compose config --quiet` and `docker-compose --profile cdc config --quiet`: both exit 0.
 
 ## [1.0.0] - 2026-12-22
 
