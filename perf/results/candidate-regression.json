@@ -1,0 +1,61 @@
+{
+  "$schema": "../schema/perf-result.schema.json",
+  "schemaVersion": "1.0.0",
+  "testType": "regression",
+  "metadata": {
+    "tool": "k6",
+    "toolVersion": "0.55.0",
+    "runId": "run-candidate-v2.2.0-regressed",
+    "label": "v2.2.0 Regressed Demo (BREACH — HikariCP-10 + unindexed query)",
+    "target": "http://localhost:8080",
+    "environment": "staging",
+    "commit": "9c31b0e",
+    "timestamp": "2026-12-22T17:10:00Z",
+    "notes": "Synthetic regression demo: HikariCP pool lowered to 10 without bulkhead shedding plus missing composite index on ledger_entries."
+  },
+  "summary": {
+    "totalRequests": 112680,
+    "rps": 939.0,
+    "errorRate": 0.0284,
+    "apdex": 0.742,
+    "durationSec": 120,
+    "peakVus": 100,
+    "latencyMs": {
+      "min": 6.4,
+      "avg": 94.8,
+      "p50": 62.3,
+      "p90": 158.6,
+      "p95": 194.2,
+      "p99": 468.5,
+      "max": 1284.0
+    }
+  },
+  "thresholds": [
+    { "metric": "http_req_failed", "condition": "rate<0.01", "value": 0.0284, "unit": "ratio", "passed": false },
+    { "metric": "http_req_duration", "condition": "p(95)<200", "value": 194.2, "unit": "ms", "passed": true },
+    { "metric": "http_req_duration", "condition": "p(99)<450", "value": 468.5, "unit": "ms", "passed": false },
+    { "metric": "nexuspay_ap_balance_duration_ms", "condition": "p(95)<150", "value": 44.8, "unit": "ms", "passed": true },
+    { "metric": "nexuspay_cp_transfer_duration_ms", "condition": "p(95)<500", "value": 512.4, "unit": "ms", "passed": false }
+  ],
+  "timeSeries": [
+    { "t": 0,   "vus": 10,  "rps": 198.0,  "p50": 27.5, "p95": 78.2,  "p99": 152.0, "errorRate": 0.0020 },
+    { "t": 10,  "vus": 35,  "rps": 540.0,  "p50": 38.2, "p95": 116.4, "p99": 248.0, "errorRate": 0.0075 },
+    { "t": 20,  "vus": 65,  "rps": 815.0,  "p50": 54.0, "p95": 168.0, "p99": 390.2, "errorRate": 0.0185 },
+    { "t": 30,  "vus": 90,  "rps": 962.0,  "p50": 68.4, "p95": 206.5, "p99": 496.0, "errorRate": 0.0312 },
+    { "t": 40,  "vus": 100, "rps": 988.0,  "p50": 72.1, "p95": 218.4, "p99": 532.4, "errorRate": 0.0384 },
+    { "t": 50,  "vus": 100, "rps": 976.0,  "p50": 74.6, "p95": 224.0, "p99": 554.0, "errorRate": 0.0410 },
+    { "t": 60,  "vus": 100, "rps": 965.0,  "p50": 71.8, "p95": 216.2, "p99": 528.8, "errorRate": 0.0376 },
+    { "t": 70,  "vus": 100, "rps": 972.0,  "p50": 70.2, "p95": 210.5, "p99": 510.2, "errorRate": 0.0355 },
+    { "t": 80,  "vus": 100, "rps": 980.0,  "p50": 69.5, "p95": 207.8, "p99": 498.6, "errorRate": 0.0342 },
+    { "t": 90,  "vus": 100, "rps": 974.0,  "p50": 68.0, "p95": 204.2, "p99": 492.0, "errorRate": 0.0330 },
+    { "t": 100, "vus": 85,  "rps": 864.0,  "p50": 60.4, "p95": 182.6, "p99": 420.5, "errorRate": 0.0244 },
+    { "t": 110, "vus": 45,  "rps": 562.0,  "p50": 42.1, "p95": 124.8, "p99": 268.0, "errorRate": 0.0110 },
+    { "t": 120, "vus": 10,  "rps": 208.0,  "p50": 29.0, "p95": 82.0,  "p99": 158.4, "errorRate": 0.0028 }
+  ],
+  "endpoints": [
+    { "name": "Account Balance Read", "method": "GET", "path": "/api/v1/accounts/{id}", "requests": 50706, "rps": 422.55, "errorRate": 0.0038, "p50": 18.9, "p95": 44.8, "p99": 92.4, "max": 218.0 },
+    { "name": "Ledger Transfer Write", "method": "POST", "path": "/api/v1/ledger/transfers", "requests": 30424, "rps": 253.53, "errorRate": 0.0815, "p50": 168.4, "p95": 512.4, "p99": 948.0, "max": 1284.0 },
+    { "name": "GraphQL Account Overview", "method": "GRAPHQL", "path": "/graphql", "requests": 20282, "rps": 169.02, "errorRate": 0.0182, "p50": 68.2, "p95": 164.8, "p99": 342.0, "max": 712.0 },
+    { "name": "Fraud Risk Scoring", "method": "POST", "path": "/api/v1/fraud/score", "requests": 11268, "rps": 93.90, "errorRate": 0.0145, "p50": 62.5, "p95": 152.0, "p99": 298.4, "max": 584.0 }
+  ]
+}
