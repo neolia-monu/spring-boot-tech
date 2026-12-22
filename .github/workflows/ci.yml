@@ -74,10 +74,34 @@ jobs:
           helm template nexuspay deploy/helm/nexuspay -f deploy/helm/nexuspay/values-dev.yaml >/dev/null
           helm template nexuspay deploy/helm/nexuspay -f deploy/helm/nexuspay/values-prod.yaml >/dev/null
 
+  terraform-validate:
+    name: Validate Multi-Cloud Terraform (Root, AWS, GCP)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.10.0"
+
+      - name: Check Terraform formatting (recursive)
+        run: terraform -chdir=deploy/terraform fmt -check -recursive
+
+      - name: Validate root selector, AWS, and GCP stacks
+        run: |
+          for dir in deploy/terraform deploy/terraform/aws deploy/terraform/gcp; do
+            echo "==> Validating ${dir}"
+            terraform -chdir="${dir}" init -backend=false -input=false
+            terraform -chdir="${dir}" validate
+          done
+
   release-packaging:
     name: Release Packaging Validation
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [build-and-test, validate-infra-and-scripts]
+    needs: [build-and-test, validate-infra-and-scripts, terraform-validate]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
