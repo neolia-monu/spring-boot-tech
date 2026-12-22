@@ -7,8 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Future Roadmap
-- Releases `v1.5.0`–`v2.0.0` (Helm/Istio, Virtual Threads benchmark, and cross-platform DX/docs).
+### Planned (`v2.0.0`)
+- Final GA sign-off after full 12-module Maven reactor (`mvn -B verify`), cross-platform DX validation, and worktree cleanup.
+
+## [1.5.0] - 2026-12-22
+
+### Added
+- **Kubernetes Helm Umbrella Chart & Istio Service Mesh (`deploy/helm/nexuspay/`, Closes #18)**:
+  - Parameterized `Chart.yaml`, `values.yaml`, `values-dev.yaml`, `values-prod.yaml`, and templates (`deployment.yaml`, `service.yaml`, `hpa.yaml`, `pdb.yaml`, `configmap.yaml`, `serviceaccount.yaml`) covering all 10 runnable services plus `ledger-service` gRPC `:9091`, with non-root security context (`10001`), startup/readiness/liveness probes, and `terminationGracePeriodSeconds: 30`.
+  - Istio traffic & security manifests (`Gateway`, `VirtualService` with 90/10 canary split + retries/timeouts, `DestinationRule` with `ISTIO_MUTUAL` + `outlierDetection`, `PeerAuthentication` `STRICT`).
+- **Java 21 Virtual Threads Load Benchmark (`perf/`, Closes #20)**:
+  - Added single-file `perf/VirtualThreadsBench.java`, `perf/k6/ledger-and-query-benchmark.js`, `perf/run-benchmark.{sh,ps1}`, and measured report [docs/benchmarks/virtual-threads-benchmark.md](docs/benchmarks/virtual-threads-benchmark.md).
+  - Measured on JDK 21.0.12.1 (Win 11, 28 cores): pure I/O 25ms (`10.7x–14.4x` throughput, p99 `-91%` to `-93%`), high-concurrency I/O 50ms (`36.0x–39.3x` throughput, p99 `-97%`), and HikariCP-bounded DB pool scenarios highlighting the need for bulkhead/pool backpressure.
+- **Cross-Platform Unix/macOS DX & CI**: Added Maven Wrapper (`mvnw`, `mvnw.cmd`, `.mvn/`), LF Bash 3.2-safe scripts (`scripts/{chaos-demo,setup-github-project,dev-up,dev-down}.sh`), root `Makefile`, `.gitattributes` LF rules, and updated `.github/workflows/ci.yml` (`./mvnw -B verify`, compose validation, `bash -n`, `azure/setup-helm@v4` lint/template).
+- **Issue Templates & 12-Factor / Open-Source Docs**: Added `config.yml`, `feature-request.yml`, `adr-proposal.yml`, `chore-infra.yml`, updated `bug-report.yml`, `user-story.yml`, `PULL_REQUEST_TEMPLATE.md`, `config-repo/application.yml` (`graceful` shutdown `30s`, `logstash` logging), `docs/twelve-factor.md`, `docs/ddia-and-cap.md`, `docs/testing.md`, `docs/references.md`, updated `docs/architecture.md` (12 modules), and minimized root `README.md` (**74 lines**).
+
+### Verified
+- `bash -n` on all 6 shell scripts, LF-only check (0 CR bytes), SnakeYAML 2.7 parse (12/12 YAML files), `docker-compose config --quiet` (default + `--profile cdc`), `java perf/VirtualThreadsBench.java`, and local `README.md` link check (13/13 valid).
 
 ## [1.4.0] - 2026-12-22
 
