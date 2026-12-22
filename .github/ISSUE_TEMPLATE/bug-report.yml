@@ -1,0 +1,32 @@
+name: Bug Report
+description: Report a bug or regression in NexusPay
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: input
+    id: module
+    attributes:
+      label: Affected Module
+      placeholder: e.g., config-server, ledger-service, docker-compose
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Run `...`
+        2. Observe `...`
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs Actual Behavior
+    validations:
+      required: true
+  - type: textarea
+    id: env
+    attributes:
+      label: Environment
+      placeholder: OS, Java version, Maven version, Docker version

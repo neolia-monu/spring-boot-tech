@@ -1,0 +1,33 @@
+name: User Story
+description: Propose a new feature or user story with acceptance criteria and TDD tasks
+title: "[vX.Y.Z] "
+labels: ["user-story", "tdd"]
+body:
+  - type: textarea
+    id: story
+    attributes:
+      label: User Story
+      placeholder: As a <role>, I want <capability>, so that <value>.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance Criteria
+      placeholder: |
+        - [ ] Criterion 1
+        - [ ] Criterion 2
+    validations:
+      required: true
+  - type: textarea
+    id: tdd
+    attributes:
+      label: TDD Tasks
+      placeholder: |
+        - [ ] Red commit (`test(scope): ...`)
+        - [ ] Green commit (`feat(scope): ...`)
+  - type: textarea
+    id: architecture
+    attributes:
+      label: Architecture Tags (DDIA / CAP / 12-Factor)
+      placeholder: Document relevant CAP guarantees, consistency trade-offs, and 12-Factor principles.
