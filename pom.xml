@@ -42,6 +42,7 @@
         <module>graphql-gateway</module>
         <module>fraud-scoring-service</module>
         <module>saga-orchestrator-service</module>
+        <module>status-monitor-service</module>
     </modules>
 
     <dependencyManagement>
