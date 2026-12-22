@@ -13,12 +13,15 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.ResultActions;
 
 import java.util.UUID;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.asyncDispatch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -57,6 +60,21 @@ class GraphQlSecurityAndLimitsTest {
                 .andExpect(status().isUnauthorized());
     }
 
+    private ResultActions performAuthenticatedGraphQl(String body) throws Exception {
+        MvcResult result = mockMvc.perform(post("/graphql")
+                        .with(jwt().jwt(j -> j.subject("user-1")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andReturn();
+        if (result.getRequest().isAsyncStarted()) {
+            return mockMvc.perform(asyncDispatch(result));
+        }
+        return mockMvc.perform(post("/graphql")
+                        .with(jwt().jwt(j -> j.subject("user-1")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body));
+    }
+
     @Test
     void authenticatedGraphQlRequestWithJwtReturns200() throws Exception {
         when(accountQueryClient.getAccount(ACCOUNT_ID)).thenReturn(new AccountView(
@@ -77,10 +95,7 @@ class GraphQlSecurityAndLimitsTest {
                 {"query":"{ account(id: \\"%s\\") { id accountNumber } }"}
                 """.formatted(ACCOUNT_ID);
 
-        mockMvc.perform(post("/graphql")
-                        .with(jwt().jwt(j -> j.subject("user-1")))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(body))
+        performAuthenticatedGraphQl(body)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.account.accountNumber").value("ACC-SEC"))
                 .andExpect(jsonPath("$.errors").doesNotExist());
@@ -94,10 +109,7 @@ class GraphQlSecurityAndLimitsTest {
                 }
                 """;
 
-        mockMvc.perform(post("/graphql")
-                        .with(jwt().jwt(j -> j.subject("user-1")))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(deepQuery))
+        performAuthenticatedGraphQl(deepQuery)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.errors[0].message", containsString("depth")));
     }
@@ -112,10 +124,7 @@ class GraphQlSecurityAndLimitsTest {
                 {"query":"query { settlementBatches { %s} }"}
                 """.formatted(fields);
 
-        mockMvc.perform(post("/graphql")
-                        .with(jwt().jwt(j -> j.subject("user-1")))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(complexQuery))
+        performAuthenticatedGraphQl(complexQuery)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.errors[0].message", containsString("complexity")));
     }

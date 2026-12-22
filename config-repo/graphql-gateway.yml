@@ -1,0 +1,40 @@
+server:
+  port: 8084
+
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${JWT_ISSUER_URI:http://localhost:9000}
+
+nexuspay:
+  graphql:
+    security:
+      enabled: ${GRAPHQL_SECURITY_ENABLED:true}
+    limits:
+      max-depth: ${GRAPHQL_MAX_DEPTH:6}
+      max-complexity: ${GRAPHQL_MAX_COMPLEXITY:50}
+    services:
+      account-query-url: ${ACCOUNT_QUERY_SERVICE_URL:http://account-query-service}
+      ledger-url: ${LEDGER_SERVICE_URL:http://ledger-service}
+      settlement-url: ${SETTLEMENT_BATCH_SERVICE_URL:http://settlement-batch-service}
+
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 3
+        ignore-exceptions:
+          - org.springframework.web.client.HttpClientErrorException$NotFound
+    instances:
+      accountQuery:
+        base-config: default
+      ledger:
+        base-config: default
+      settlementBatch:
+        base-config: default
