@@ -38,40 +38,35 @@ public class AiAnomalyEvaluator {
             long recentVelocity,
             boolean roundTripOrSelf
     ) {
-        try {
-            Map<String, Object> features = new LinkedHashMap<>();
-            features.put("amount", request.amount());
-            features.put("currency", request.currency());
-            features.put("description", request.description() == null ? "" : request.description());
-            features.put("sourceOwnerName", request.sourceOwnerName() == null ? "" : request.sourceOwnerName());
-            features.put("destinationOwnerName", request.destinationOwnerName() == null ? "" : request.destinationOwnerName());
-            features.put("deterministicScore", deterministic.score());
-            features.put("triggeredRules", deterministic.triggeredRules());
-            features.put("recentVelocity", recentVelocity);
-            features.put("roundTripOrSelf", roundTripOrSelf);
+        Map<String, Object> features = new LinkedHashMap<>();
+        features.put("amount", request.amount());
+        features.put("currency", request.currency());
+        features.put("description", request.description() == null ? "" : request.description());
+        features.put("sourceOwnerName", request.sourceOwnerName() == null ? "" : request.sourceOwnerName());
+        features.put("destinationOwnerName", request.destinationOwnerName() == null ? "" : request.destinationOwnerName());
+        features.put("deterministicScore", deterministic.score());
+        features.put("triggeredRules", deterministic.triggeredRules());
+        features.put("recentVelocity", recentVelocity);
+        features.put("roundTripOrSelf", roundTripOrSelf);
 
-            String userJson = jsonMapper.writeValueAsString(features);
-            String raw = chatClient.prompt()
-                    .system(SYSTEM_PROMPT)
-                    .user(userJson)
-                    .call()
-                    .content();
+        String userJson = jsonMapper.writeValueAsString(features);
+        String raw = chatClient.prompt()
+                .system(SYSTEM_PROMPT)
+                .user(userJson)
+                .call()
+                .content();
 
-            if (raw == null || raw.isBlank()) {
-                return degradedFallback(deterministic, "Empty AI response");
-            }
-            JsonNode node = jsonMapper.readTree(raw);
-            if (!node.hasNonNull("aiScore")) {
-                return degradedFallback(deterministic, "AI response missing aiScore");
-            }
-            int score = Math.min(100, Math.max(0, node.get("aiScore").asInt()));
-            String summary = node.hasNonNull("summary") ? node.get("summary").asText() : "AI anomaly evaluation completed.";
-            String model = node.hasNonNull("model") ? node.get("model").asText() : "spring-ai-chat";
-            return new AiAnomalyResult(score, summary, model, false);
-        } catch (Exception ex) {
-            log.warn("AI anomaly parse/call failed, degrading to deterministic score: {}", ex.getMessage());
-            return degradedFallback(deterministic, ex.getMessage());
+        if (raw == null || raw.isBlank()) {
+            throw new IllegalStateException("Empty AI response");
         }
+        JsonNode node = jsonMapper.readTree(raw);
+        if (!node.hasNonNull("aiScore")) {
+            throw new IllegalStateException("AI response missing aiScore");
+        }
+        int score = Math.min(100, Math.max(0, node.get("aiScore").asInt()));
+        String summary = node.hasNonNull("summary") ? node.get("summary").asText() : "AI anomaly evaluation completed.";
+        String model = node.hasNonNull("model") ? node.get("model").asText() : "spring-ai-chat";
+        return new AiAnomalyResult(score, summary, model, false);
     }
 
     public AiAnomalyResult evaluateFallback(

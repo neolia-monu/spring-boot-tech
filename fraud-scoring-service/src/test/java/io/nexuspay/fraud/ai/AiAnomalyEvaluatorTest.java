@@ -1,5 +1,8 @@
 package io.nexuspay.fraud.ai;
 
+import io.github.resilience4j.circuitbreaker.CircuitBreaker;
+import io.github.resilience4j.circuitbreaker.CircuitBreakerConfig;
+import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
 import io.nexuspay.fraud.api.dto.FraudEvaluationRequest;
 import io.nexuspay.fraud.scoring.DeterministicRuleResult;
 import org.junit.jupiter.api.Test;
@@ -16,6 +19,7 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class AiAnomalyEvaluatorTest {
 
@@ -46,16 +50,35 @@ class AiAnomalyEvaluatorTest {
     }
 
     @Test
-    void malformedAiResponseFallsBackGracefullyToDeterministicScore() {
+    void malformedAiResponsePropagatesSoCircuitBreakerCanTripToOpen() {
         ChatModel brokenJsonModel = prompt -> new ChatResponse(List.of(new Generation(new AssistantMessage("not valid json"))));
         AiAnomalyEvaluator evaluator = new AiAnomalyEvaluator(ChatClient.create(brokenJsonModel), JsonMapper.builder().build());
 
         FraudEvaluationRequest req = request(new BigDecimal("15000.00"), "High value");
-        AiAnomalyResult result = evaluator.evaluate(req, new DeterministicRuleResult(40, List.of("HIGH_VALUE")), 0, false);
+        DeterministicRuleResult deterministic = new DeterministicRuleResult(40, List.of("HIGH_VALUE"));
 
-        assertThat(result.degraded()).isTrue();
-        assertThat(result.aiScore()).isEqualTo(40);
-        assertThat(result.model()).isEqualTo("deterministic-fallback");
+        assertThatThrownBy(() -> evaluator.evaluate(req, deterministic, 0, false))
+                .isInstanceOf(RuntimeException.class);
+
+        CircuitBreakerRegistry registry = CircuitBreakerRegistry.of(CircuitBreakerConfig.custom()
+                .slidingWindowSize(3)
+                .minimumNumberOfCalls(3)
+                .failureRateThreshold(50)
+                .build());
+        CircuitBreaker cb = registry.circuitBreaker("fraudAiModel");
+
+        for (int i = 0; i < 3; i++) {
+            AiAnomalyResult res;
+            try {
+                res = cb.executeSupplier(() -> evaluator.evaluate(req, deterministic, 0, false));
+            } catch (Throwable ex) {
+                res = evaluator.evaluateFallback(req, deterministic, 0, false, ex);
+            }
+            assertThat(res.degraded()).isTrue();
+            assertThat(res.aiScore()).isEqualTo(40);
+            assertThat(res.model()).isEqualTo("deterministic-fallback");
+        }
+        assertThat(cb.getState()).isEqualTo(CircuitBreaker.State.OPEN);
     }
 
     @Test
@@ -66,6 +89,10 @@ class AiAnomalyEvaluatorTest {
         AiAnomalyEvaluator evaluator = new AiAnomalyEvaluator(ChatClient.create(failingModel), JsonMapper.builder().build());
         FraudEvaluationRequest req = request(new BigDecimal("12000.00"), "urgent-wire");
         DeterministicRuleResult deterministic = new DeterministicRuleResult(90, List.of("HIGH_VALUE", "FLAGGED_KEYWORD"));
+
+        assertThatThrownBy(() -> evaluator.evaluate(req, deterministic, 1, false))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("LLM upstream timeout");
 
         AiAnomalyResult fallback = evaluator.evaluateFallback(req, deterministic, 1, false, new IllegalStateException("boom"));
 
