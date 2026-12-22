@@ -15,7 +15,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @SpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = {
-                "spring.cloud.config.server.native.search-locations=file:./config-repo",
+                "spring.cloud.config.server.native.search-locations=file:../config-repo,file:./config-repo",
                 "spring.cloud.vault.enabled=false"
         }
 )

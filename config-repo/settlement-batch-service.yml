@@ -1,0 +1,19 @@
+server:
+  port: 8083
+
+spring:
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_PRIMARY_HOST:localhost}:${POSTGRES_PRIMARY_PORT:5432}/${POSTGRES_DB:nexuspay}
+    username: ${POSTGRES_USER:nexuspay}
+    password: ${POSTGRES_PASSWORD:nexuspay}
+  batch:
+    job:
+      enabled: false
+    jdbc:
+      initialize-schema: always
+
+nexuspay:
+  settlement:
+    chunk-size: 100
+    skip-limit: 10
+    retry-limit: 3

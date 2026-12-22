@@ -1,0 +1,34 @@
+server:
+  port: 8082
+
+spring:
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_REPLICA_HOST:localhost}:${POSTGRES_REPLICA_PORT:5433}/${POSTGRES_DB:nexuspay}
+    username: ${POSTGRES_USER:nexuspay}
+    password: ${POSTGRES_PASSWORD:nexuspay}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  data:
+    redis:
+      host: ${REDIS_REPLICA_HOST:localhost}
+      port: ${REDIS_REPLICA_PORT:6380}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: account-query-service
+      auto-offset-reset: earliest
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${JWT_ISSUER_URI:http://localhost:9000}
+
+nexuspay:
+  account-query:
+    cap-mode: AP
+    cache-ttl-seconds: 60
+    topics:
+      events: ledger.events.v1
+      dlq: ledger.events.v1.dlq
