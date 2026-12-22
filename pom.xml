@@ -36,6 +36,7 @@
         <module>api-gateway</module>
         <module>ledger-service</module>
         <module>account-query-service</module>
+        <module>settlement-batch-service</module>
     </modules>
 
     <dependencyManagement>
