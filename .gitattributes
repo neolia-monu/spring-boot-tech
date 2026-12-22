@@ -1,1 +1,13 @@
+# Enforce LF line endings for cross-platform shell scripts, wrapper, Makefile, and YAML configs
+*.sh text eol=lf
 docker/debezium/*.sh text eol=lf
+mvnw text eol=lf
+Makefile text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.tpl text eol=lf
+
+# Keep Windows scripts with CRLF
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
