@@ -10,10 +10,14 @@ spring:
     hibernate:
       ddl-auto: validate
     open-in-view: false
+  flyway:
+    enabled: true
   data:
     redis:
-      host: ${REDIS_REPLICA_HOST:localhost}
-      port: ${REDIS_REPLICA_PORT:6380}
+      # Cache-aside writes (eviction/warming) MUST target redis-master:6379;
+      # redis-replica:6380 is read-only by default in Redis replication.
+      host: ${REDIS_MASTER_HOST:localhost}
+      port: ${REDIS_MASTER_PORT:6379}
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
     consumer:
@@ -29,6 +33,29 @@ nexuspay:
   account-query:
     cap-mode: AP
     cache-ttl-seconds: 60
+    ledger-service-url: ${LEDGER_SERVICE_URL:http://ledger-service}
+    # Optional read-replica settings for read-only offload topologies:
+    redis-replica:
+      enabled: ${REDIS_REPLICA_ENABLED:false}
+      host: ${REDIS_REPLICA_HOST:localhost}
+      port: ${REDIS_REPLICA_PORT:6380}
     topics:
       events: ledger.events.v1
       dlq: ledger.events.v1.dlq
+
+resilience4j:
+  circuitbreaker:
+    circuit-breaker-aspect-order: 1
+    instances:
+      ledgerAuthoritative:
+        sliding-window-size: 6
+        minimum-number-of-calls: 3
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 2
+  bulkhead:
+    bulkhead-aspect-order: 2
+    instances:
+      ledgerAuthoritative:
+        max-concurrent-calls: 10
+        max-wait-duration: 50ms
