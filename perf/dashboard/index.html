@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexusPay — Performance Engineering Dashboard</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 12h4l3-8 4 16 3-8h4" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <div>
+          <h1>NexusPay Performance</h1>
+          <p class="subtitle">Tech-Agnostic Load, Stress &amp; Regression Intelligence · Offline-First</p>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="select-group">
+          <label for="baselineSelect">Baseline</label>
+          <select id="baselineSelect"></select>
+        </div>
+        <div class="select-group">
+          <label for="candidateSelect">Candidate</label>
+          <select id="candidateSelect"></select>
+        </div>
+        <div id="headerVerdictPill" class="verdict-pill pass">PASS</div>
+        <button id="exportDiffBtn" class="btn btn-secondary" type="button" title="Download Regression Diff JSON">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="icon">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Export Diff
+        </button>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs" role="tablist" aria-label="Dashboard sections">
+      <button class="tab active" data-tab="overview" role="tab" aria-selected="true" type="button">Overview</button>
+      <button class="tab" data-tab="load" role="tab" aria-selected="false" type="button">Load Testing</button>
+      <button class="tab" data-tab="stress" role="tab" aria-selected="false" type="button">Stress &amp; Breakpoint</button>
+      <button class="tab" data-tab="regression" role="tab" aria-selected="false" type="button">Regression Diff</button>
+      <button class="tab" data-tab="import" role="tab" aria-selected="false" type="button">Import JSON</button>
+    </nav>
+
+    <!-- Global Regression Banner -->
+    <section id="gateBanner" class="gate-banner pass" aria-live="polite"></section>
+
+    <!-- Main Content -->
+    <main class="content">
+      <!-- OVERVIEW TAB -->
+      <section id="tab-overview" class="tab-panel active" role="tabpanel">
+        <div class="kpi-grid" id="overviewKpis"></div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Latency Percentiles Over Time</h2>
+                <p class="card-sub">Candidate run · p50 / p95 / p99 response time (ms)</p>
+              </div>
+              <div class="legend" id="overviewLatencyLegend"></div>
+            </div>
+            <div class="chart-wrap" id="chartOverviewLatency"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Throughput vs Virtual Users</h2>
+                <p class="card-sub">Candidate run · RPS (left) &amp; active VUs (right)</p>
+              </div>
+              <div class="legend" id="overviewThroughputLegend"></div>
+            </div>
+            <div class="chart-wrap" id="chartOverviewThroughput"></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>SLA Threshold Checklist</h2>
+                <p class="card-sub">Evaluated against candidate run thresholds</p>
+              </div>
+              <span id="thresholdCountBadge" class="badge"></span>
+            </div>
+            <div id="overviewThresholds" class="threshold-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Run Metadata</h2>
+                <p class="card-sub">Baseline vs Candidate provenance</p>
+              </div>
+            </div>
+            <div id="overviewMeta" class="meta-compare"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LOAD TESTING TAB -->
+      <section id="tab-load" class="tab-panel" role="tabpanel">
+        <div class="toolbar-row">
+          <div class="select-group inline">
+            <label for="loadRunSelect">Inspect Run</label>
+            <select id="loadRunSelect"></select>
+          </div>
+          <div class="filter-group">
+            <input id="endpointSearch" type="search" placeholder="Filter endpoints (e.g. ledger, GET)..." />
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="loadKpis"></div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Latency Distribution Timeline</h2>
+                <p class="card-sub">p50 / p95 / p99 in milliseconds</p>
+              </div>
+            </div>
+            <div class="chart-wrap" id="chartLoadLatency"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Error Rate Over Time</h2>
+                <p class="card-sub">Failed request ratio (%) across elapsed time</p>
+              </div>
+            </div>
+            <div class="chart-wrap" id="chartLoadErrors"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Endpoint Performance Breakdown</h2>
+              <p class="card-sub">Per-route throughput, error rate, and latency percentiles</p>
+            </div>
+            <span id="endpointCountBadge" class="badge"></span>
+          </div>
+          <div class="table-wrap">
+            <table id="endpointTable">
+              <thead>
+                <tr>
+                  <th>Method</th>
+                  <th>Endpoint</th>
+                  <th class="num">Requests</th>
+                  <th class="num">RPS</th>
+                  <th class="num">Error %</th>
+                  <th class="num">p50</th>
+                  <th class="num">p95</th>
+                  <th class="num">p99</th>
+                  <th class="num">Max</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- STRESS & BREAKPOINT TAB -->
+      <section id="tab-stress" class="tab-panel" role="tabpanel">
+        <div class="kpi-grid" id="stressKpis"></div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Saturation Knee &amp; Breakpoint Curve (VUs vs RPS &amp; p99)</h2>
+              <p class="card-sub">Identifies optimal concurrency envelope before queuing delay dominates</p>
+            </div>
+            <div class="legend" id="stressLegend"></div>
+          </div>
+          <div class="chart-wrap tall" id="chartStressCurve"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Concurrency vs Error Rate</h2>
+                <p class="card-sub">Failure amplification past breakpoint</p>
+              </div>
+            </div>
+            <div class="chart-wrap" id="chartStressErrors"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Bottleneck Analysis &amp; Remediation</h2>
+                <p class="card-sub">Derived from stress metadata &amp; NexusPay Virtual Threads findings</p>
+              </div>
+            </div>
+            <div id="stressNotes" class="notes-panel"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- REGRESSION DIFF TAB -->
+      <section id="tab-regression" class="tab-panel" role="tabpanel">
+        <div class="card gate-controls-card">
+          <div class="card-header">
+            <div>
+              <h2>Live Regression Gate Thresholds</h2>
+              <p class="card-sub">Adjust tolerances to match <code>java perf/RegressionGate.java</code> flags — updates live</p>
+            </div>
+            <button id="resetGatesBtn" class="btn btn-ghost" type="button">Reset Defaults</button>
+          </div>
+          <div class="gate-inputs">
+            <label>
+              <span>Max p95 Δ %</span>
+              <input id="gateMaxP95" type="number" step="1" value="10" />
+            </label>
+            <label>
+              <span>Max p99 Δ %</span>
+              <input id="gateMaxP99" type="number" step="1" value="15" />
+            </label>
+            <label>
+              <span>Max Error Rate %</span>
+              <input id="gateMaxErr" type="number" step="0.1" value="1.0" />
+            </label>
+            <label>
+              <span>Min RPS Δ %</span>
+              <input id="gateMinRps" type="number" step="1" value="-10" />
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Summary Delta Comparison</h2>
+              <p class="card-sub">Baseline vs Candidate across key golden signals</p>
+            </div>
+            <span id="diffVerdictBadge" class="badge"></span>
+          </div>
+          <div class="table-wrap">
+            <table id="diffSummaryTable">
+              <thead>
+                <tr>
+                  <th>Metric</th>
+                  <th class="num">Baseline</th>
+                  <th class="num">Candidate</th>
+                  <th class="num">Delta</th>
+                  <th class="num">Delta %</th>
+                  <th>Gate Rule</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Endpoint-Level Latency &amp; Error Deltas</h2>
+              <p class="card-sub">Pinpoint exactly which route caused a regression</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table id="diffEndpointTable">
+              <thead>
+                <tr>
+                  <th>Method</th>
+                  <th>Path</th>
+                  <th class="num">Base p95</th>
+                  <th class="num">Cand p95</th>
+                  <th class="num">p95 Δ %</th>
+                  <th class="num">Base p99</th>
+                  <th class="num">Cand p99</th>
+                  <th class="num">p99 Δ %</th>
+                  <th class="num">Base Err</th>
+                  <th class="num">Cand Err</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>CI CLI Equivalent</h2>
+              <p class="card-sub">Run the exact same gate in GitHub Actions or locally</p>
+            </div>
+            <button id="copyCliBtn" class="btn btn-secondary btn-sm" type="button">Copy Command</button>
+          </div>
+          <pre class="code-block" id="cliCommandPreview"></pre>
+        </div>
+      </section>
+
+      <!-- IMPORT JSON TAB -->
+      <section id="tab-import" class="tab-panel" role="tabpanel">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Import Any Normalized Perf Result JSON</h2>
+                <p class="card-sub">Drag &amp; drop a file or paste JSON from k6, JMeter, Gatling, Locust, Vegeta, Java, Go, or Python</p>
+              </div>
+            </div>
+
+            <div id="dropZone" class="drop-zone" tabindex="0">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="dz-icon">
+                <path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <p><strong>Drop JSON file here</strong> or click to browse</p>
+              <span class="dz-hint">Conforms to <code>perf/schema/perf-result.schema.json</code></span>
+              <input id="fileInput" type="file" accept=".json,application/json" hidden />
+            </div>
+
+            <label class="field-label" for="jsonPaste">Or paste JSON payload</label>
+            <textarea id="jsonPaste" class="json-textarea" placeholder='{"testType": "load", "metadata": { ... }, "summary": { ... }}'></textarea>
+
+            <div class="import-actions">
+              <div class="select-group inline">
+                <label for="importSlot">Assign to</label>
+                <select id="importSlot">
+                  <option value="candidate">Candidate (and active run)</option>
+                  <option value="baseline">Baseline</option>
+                  <option value="stress">Stress &amp; Breakpoint</option>
+                  <option value="custom">Add to Run List Only</option>
+                </select>
+              </div>
+              <button id="validateImportBtn" class="btn btn-primary" type="button">Validate &amp; Load</button>
+              <button id="loadDemoRegressionBtn" class="btn btn-secondary" type="button">Load Regressed Demo</button>
+            </div>
+
+            <div id="importValidation" class="validation-box hidden"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Tool &amp; Language Integration Snippets</h2>
+                <p class="card-sub">Emit normalized JSON from any ecosystem in seconds</p>
+              </div>
+              <button id="copySnippetBtn" class="btn btn-secondary btn-sm" type="button">Copy</button>
+            </div>
+            <div class="snippet-tabs" id="snippetTabs">
+              <button class="pill-tab active" data-lang="k6" type="button">k6</button>
+              <button class="pill-tab" data-lang="jmeter" type="button">JMeter</button>
+              <button class="pill-tab" data-lang="gatling" type="button">Gatling</button>
+              <button class="pill-tab" data-lang="locust" type="button">Locust</button>
+              <button class="pill-tab" data-lang="java" type="button">Java</button>
+            </div>
+            <pre class="code-block snippet-block" id="snippetCode"></pre>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>NexusPay Performance Engineering Dashboard · Schema v1.0.0 · Zero external CDN dependencies</span>
+      <span>CLI Gate: <code>java perf/RegressionGate.java &lt;baseline.json&gt; &lt;candidate.json&gt;</code></span>
+    </footer>
+  </div>
+
+  <!-- Shared floating tooltip -->
+  <div id="chartTooltip" class="tooltip hidden" role="tooltip"></div>
+
+  <!-- Pre-bundled offline sample runs (works via file:// with zero CORS errors) -->
+  <script src="../results/sample-runs-bundle.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+{
+  "$schema": "../schema/perf-result.schema.json",
+  "schemaVersion": "1.0.0",
+  "testType": "stress",
+  "metadata": {
+    "tool": "k6",
+    "toolVersion": "0.55.0",
+    "runId": "run-stress-v2.2.0",
+    "label": "v2.2.0 Stress Ramp (Saturation Knee & Breakpoint)",
+    "target": "http://localhost:8080",
+    "environment": "staging",
+    "commit": "f82a41c",
+    "timestamp": "2026-12-22T17:02:00Z",
+    "notes": "Stepped ramp 20 -> 600 VUs. Saturation knee at ~280 VUs (1,510 RPS) where HikariCP-20 queue builds; breakpoint at ~420 VUs (p99 > 900ms, error rate > 5%)."
+  },
+  "summary": {
+    "totalRequests": 224800,
+    "rps": 1248.9,
+    "errorRate": 0.0365,
+    "apdex": 0.718,
+    "durationSec": 180,
+    "peakVus": 600,
+    "latencyMs": {
+      "min": 4.4,
+      "avg": 118.2,
+      "p50": 72.4,
+      "p90": 310.5,
+      "p95": 542.8,
+      "p99": 1184.0,
+      "max": 2840.0
+    }
+  },
+  "thresholds": [
+    { "metric": "http_req_failed", "condition": "rate<0.05", "value": 0.0365, "unit": "ratio", "passed": true },
+    { "metric": "http_req_duration", "condition": "p(95)<500", "value": 542.8, "unit": "ms", "passed": false },
+    { "metric": "http_req_duration", "condition": "p(99)<1000", "value": 1184.0, "unit": "ms", "passed": false }
+  ],
+  "timeSeries": [
+    { "t": 0,   "vus": 20,  "rps": 280.0,  "p50": 18.4,  "p95": 42.0,   "p99": 74.0,   "errorRate": 0.0002 },
+    { "t": 15,  "vus": 60,  "rps": 615.0,  "p50": 24.2,  "p95": 64.5,   "p99": 118.0,  "errorRate": 0.0008 },
+    { "t": 30,  "vus": 100, "rps": 945.0,  "p50": 32.0,  "p95": 98.0,   "p99": 184.0,  "errorRate": 0.0016 },
+    { "t": 45,  "vus": 150, "rps": 1190.0, "p50": 41.5,  "p95": 134.0,  "p99": 252.0,  "errorRate": 0.0029 },
+    { "t": 60,  "vus": 210, "rps": 1385.0, "p50": 54.0,  "p95": 176.5,  "p99": 326.0,  "errorRate": 0.0048 },
+    { "t": 75,  "vus": 280, "rps": 1510.0, "p50": 71.2,  "p95": 248.0,  "p99": 462.0,  "errorRate": 0.0092 },
+    { "t": 90,  "vus": 340, "rps": 1542.0, "p50": 104.8, "p95": 384.0,  "p99": 688.0,  "errorRate": 0.0210 },
+    { "t": 105, "vus": 420, "rps": 1528.0, "p50": 158.4, "p95": 586.0,  "p99": 968.0,  "errorRate": 0.0520 },
+    { "t": 120, "vus": 500, "rps": 1460.0, "p50": 236.0, "p95": 842.0,  "p99": 1420.0, "errorRate": 0.0940 },
+    { "t": 135, "vus": 560, "rps": 1345.0, "p50": 322.0, "p95": 1140.0, "p99": 1980.0, "errorRate": 0.1480 },
+    { "t": 150, "vus": 600, "rps": 1210.0, "p50": 418.0, "p95": 1480.0, "p99": 2540.0, "errorRate": 0.2140 },
+    { "t": 165, "vus": 300, "rps": 1420.0, "p50": 92.4,  "p95": 310.0,  "p99": 584.0,  "errorRate": 0.0190 },
+    { "t": 180, "vus": 40,  "rps": 410.0,  "p50": 24.0,  "p95": 68.0,   "p99": 124.0,  "errorRate": 0.0010 }
+  ],
+  "endpoints": [
+    { "name": "Account Balance Read", "method": "GET", "path": "/api/v1/accounts/{id}", "requests": 146120, "rps": 811.78, "errorRate": 0.0124, "p50": 28.4, "p95": 142.0, "p99": 388.0, "max": 920.0 },
+    { "name": "Ledger Transfer Write", "method": "POST", "path": "/api/v1/ledger/transfers", "requests": 78680, "rps": 437.11, "errorRate": 0.0812, "p50": 184.0, "p95": 982.0, "p99": 2140.0, "max": 2840.0 }
+  ],
+  "stress": {
+    "kneeVus": 280,
+    "kneeRps": 1510.0,
+    "breakpointVus": 420,
+    "breakpointRps": 1528.0,
+    "bottleneck": "HikariCP-20 acquisition queue on ledger-service primary PostgreSQL writer (mitigate with Resilience4j @Bulkhead + read replica offload)."
+  }
+}

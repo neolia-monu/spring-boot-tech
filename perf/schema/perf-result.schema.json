@@ -1,0 +1,298 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nexuspay.io/schemas/perf-result.schema.json",
+  "title": "NexusPay Tech-Agnostic Performance Result",
+  "description": "Normalized, tool- and language-agnostic performance test result schema consumable by RegressionGate.java and the interactive NexusPay Performance Dashboard. Compatible with k6, JMeter, Gatling, Locust, Vegeta, Java, Go, Python, and Node harnesses.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "testType",
+    "metadata",
+    "summary",
+    "thresholds",
+    "timeSeries",
+    "endpoints"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schemaVersion": {
+      "type": "string",
+      "default": "1.0.0",
+      "description": "Schema semantic version."
+    },
+    "testType": {
+      "type": "string",
+      "enum": ["load", "stress", "soak", "spike", "regression"],
+      "description": "Category of performance test run."
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tool", "target", "environment", "commit", "timestamp"],
+      "properties": {
+        "tool": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Load generator or harness name (e.g., k6, jmeter, gatling, locust, vegeta, java-virtual-threads-bench)."
+        },
+        "toolVersion": {
+          "type": "string",
+          "description": "Optional version of the load generator."
+        },
+        "runId": {
+          "type": "string",
+          "description": "Optional unique identifier for this test execution."
+        },
+        "label": {
+          "type": "string",
+          "description": "Optional human-readable label (e.g., baseline, candidate-v2.2.0)."
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Target base URL or service endpoint."
+        },
+        "environment": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Environment name (e.g., local, staging, ci, prod-canary)."
+        },
+        "commit": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Git commit SHA or version tag under test."
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO-8601 UTC timestamp when the run completed."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional context about configuration or anomalies."
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "totalRequests",
+        "rps",
+        "errorRate",
+        "apdex",
+        "durationSec",
+        "peakVus",
+        "latencyMs"
+      ],
+      "properties": {
+        "totalRequests": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rps": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Average requests per second across the run."
+        },
+        "errorRate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Failed request fraction in [0, 1] (e.g., 0.004 represents 0.4%)."
+        },
+        "apdex": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Application Performance Index score in [0, 1]."
+        },
+        "durationSec": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Total test duration in seconds."
+        },
+        "peakVus": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Maximum concurrent virtual users / threads."
+        },
+        "latencyMs": {
+          "$ref": "#/$defs/latencyStats"
+        }
+      }
+    },
+    "thresholds": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["metric", "condition", "value", "passed"],
+        "properties": {
+          "metric": {
+            "type": "string",
+            "minLength": 1
+          },
+          "condition": {
+            "type": "string",
+            "minLength": 1
+          },
+          "value": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "passed": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "timeSeries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["t", "vus", "rps", "p50", "p95", "p99", "errorRate"],
+        "properties": {
+          "t": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Elapsed time in seconds from test start."
+          },
+          "vus": {
+            "type": "number",
+            "minimum": 0
+          },
+          "rps": {
+            "type": "number",
+            "minimum": 0
+          },
+          "p50": {
+            "type": "number",
+            "minimum": 0
+          },
+          "p95": {
+            "type": "number",
+            "minimum": 0
+          },
+          "p99": {
+            "type": "number",
+            "minimum": 0
+          },
+          "errorRate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      }
+    },
+    "endpoints": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "method",
+          "path",
+          "requests",
+          "rps",
+          "errorRate",
+          "p50",
+          "p95",
+          "p99"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "method": {
+            "type": "string",
+            "enum": ["GET", "POST", "PUT", "PATCH", "DELETE", "GRPC", "GRAPHQL", "WS"]
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "requests": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "rps": {
+            "type": "number",
+            "minimum": 0
+          },
+          "errorRate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "p50": {
+            "type": "number",
+            "minimum": 0
+          },
+          "p95": {
+            "type": "number",
+            "minimum": 0
+          },
+          "p99": {
+            "type": "number",
+            "minimum": 0
+          },
+          "max": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "stress": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Optional saturation and breakpoint metadata populated by stress runs.",
+      "properties": {
+        "kneeVus": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "kneeRps": {
+          "type": "number",
+          "minimum": 0
+        },
+        "breakpointVus": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "breakpointRps": {
+          "type": "number",
+          "minimum": 0
+        },
+        "bottleneck": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "latencyStats": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["min", "avg", "p50", "p90", "p95", "p99", "max"],
+      "properties": {
+        "min": { "type": "number", "minimum": 0 },
+        "avg": { "type": "number", "minimum": 0 },
+        "p50": { "type": "number", "minimum": 0 },
+        "p90": { "type": "number", "minimum": 0 },
+        "p95": { "type": "number", "minimum": 0 },
+        "p99": { "type": "number", "minimum": 0 },
+        "max": { "type": "number", "minimum": 0 }
+      }
+    }
+  }
+}
