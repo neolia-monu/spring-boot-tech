@@ -1,0 +1,90 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "feat/**"]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Build & Verify (Java 21 + Testcontainers)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Eclipse Temurin JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Verify Docker availability for Testcontainers
+        run: docker info --format '{{.ServerVersion}}'
+
+      - name: Run Maven build, unit tests, and integration tests
+        run: mvn -B verify
+
+  validate-compose:
+    name: Validate Docker Compose Configuration
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate docker-compose.yml
+        run: |
+          if command -v docker-compose >/dev/null 2>&1; then
+            docker-compose config --quiet
+          else
+            docker compose config --quiet
+          fi
+
+  release-packaging:
+    name: Release Packaging Validation
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build-and-test, validate-compose]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Eclipse Temurin JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Package release artifacts
+        run: mvn -B package -DskipTests
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Smoke-build multi-stage image for settlement-batch-service
+        run: |
+          docker build -f docker/dockerfiles/service.Dockerfile \
+            --build-arg SERVICE_NAME=settlement-batch-service \
+            --build-arg SERVER_PORT=8083 \
+            -t "nexuspay/settlement-batch-service:${GITHUB_REF_NAME}" .
+
+      - name: Upload packaged JARs
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexuspay-jars-${{ github.ref_name }}
+          path: "*/target/*.jar"
+          retention-days: 14
