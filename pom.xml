@@ -32,6 +32,8 @@
         <module>common-lib</module>
         <module>config-server</module>
         <module>discovery-server</module>
+        <module>ledger-service</module>
+        <module>account-query-service</module>
     </modules>
 
     <dependencyManagement>
