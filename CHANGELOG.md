@@ -23,3 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `config-server`: Spring Cloud Config Server (`8888`) with native `config-repo/` for all NexusPay services, HashiCorp Vault KV v2 profile configuration, Actuator health/info/prometheus, and OpenTelemetry tracing.
 - `discovery-server`: Netflix Eureka Server (`8761`) dual-registry reference alongside HashiCorp Consul, Actuator health/info/prometheus, and OpenTelemetry tracing.
 - Replicated local `docker-compose.yml` stack: PostgreSQL 16 primary + streaming standby read replica, Redis 7 master + replica, Apache Kafka (KRaft) + Kafka UI, Consul, Vault (dev + KV v2 seed), OpenLDAP (`dc=nexuspay,dc=io` seed), OpenTelemetry Collector, Jaeger (Zipkin compat), Prometheus, and Grafana (provisioned datasource).
+
+### Fixed & Verified
+- Guarded `config-server` `vault` profile (`spring.cloud.vault.enabled: false`) to prevent a `vaultClient` `BeanDefinitionOverrideException` between `VaultAutoConfiguration` and Config Server's `SpringVaultClientConfiguration` on Spring Cloud 2026.0.1.
+- Full reactor `mvn verify`: **15 passed, 0 failed, 0 errors, 0 skipped** (including real Testcontainers 2.0.5 `hashicorp/vault:1.18` IT).
+- `docker-compose config --quiet` passed with 14 infrastructure services validated.
