@@ -25,7 +25,6 @@
     "transforms.outbox.table.field.event.key": "aggregate_id",
     "transforms.outbox.table.field.event.type": "event_type",
     "transforms.outbox.table.field.event.payload": "payload",
-    "transforms.outbox.table.field.event.timestamp": "occurred_at",
     "transforms.outbox.table.expand.json.payload": "false",
     "transforms.outbox.table.fields.additional.placement": "event_id:header:X-Event-Id,event_type:header:X-Event-Type,correlation_id:header:X-Correlation-Id,trace_parent:header:traceparent",
     "key.converter": "org.apache.kafka.connect.storage.StringConverter",

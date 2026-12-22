@@ -40,7 +40,8 @@ class DebeziumConnectorConfigTest {
         assertThat(config.path("transforms.outbox.table.field.event.id").asText()).isEqualTo("event_id");
         assertThat(config.path("transforms.outbox.table.field.event.key").asText()).isEqualTo("aggregate_id");
         assertThat(config.path("transforms.outbox.table.field.event.payload").asText()).isEqualTo("payload");
-        assertThat(config.path("transforms.outbox.table.field.event.timestamp").asText()).isEqualTo("occurred_at");
+        // omitted intentionally: Postgres TIMESTAMPTZ is decoded as ZonedTimestamp (String), while Debezium 2.7.3 EventRouter requires INT64
+        assertThat(config.has("transforms.outbox.table.field.event.timestamp")).isFalse();
         assertThat(config.path("transforms.outbox.table.expand.json.payload").asText()).isEqualTo("false");
 
         String additionalPlacement = config.path("transforms.outbox.table.fields.additional.placement").asText();

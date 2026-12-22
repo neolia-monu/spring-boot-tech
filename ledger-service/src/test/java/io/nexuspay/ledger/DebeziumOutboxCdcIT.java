@@ -7,6 +7,7 @@ import io.nexuspay.ledger.domain.OutboxEventEntity;
 import io.nexuspay.ledger.outbox.OutboxModeHealthIndicator;
 import io.nexuspay.ledger.outbox.OutboxRelayPublisher;
 import io.nexuspay.ledger.repository.OutboxEventRepository;
+import org.apache.kafka.clients.admin.AdminClient;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.clients.consumer.ConsumerRecords;
@@ -188,7 +189,9 @@ class DebeziumOutboxCdcIT {
                 .filter(r -> transferId.equals(r.key()))
                 .findFirst()
                 .orElseThrow(() -> new AssertionError(
-                        "Expected Debezium CDC event for transfer " + transferId + " but received " + records.size() + " records"
+                        "Expected Debezium CDC event for transfer " + transferId + " but received " + records.size()
+                                + " records. Topics=" + listTopics()
+                                + "\nDebezium logs tail:\n" + tailLogs(debeziumConnect.getLogs(), 120)
                 ));
 
         // Verify raw JSON payload matches outbox_events.payload
@@ -320,6 +323,29 @@ class DebeziumOutboxCdcIT {
             }
         }
         return collected;
+    }
+
+    private String listTopics() {
+        Properties props = new Properties();
+        props.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, KAFKA.getBootstrapServers());
+        try (AdminClient admin = AdminClient.create(props)) {
+            return admin.listTopics().names().get().toString();
+        } catch (Exception ex) {
+            return "error:" + ex.getMessage();
+        }
+    }
+
+    private String tailLogs(String logs, int lines) {
+        if (logs == null || logs.isBlank()) {
+            return "<empty>";
+        }
+        String[] all = logs.split("\\R");
+        int start = Math.max(0, all.length - lines);
+        StringBuilder sb = new StringBuilder();
+        for (int i = start; i < all.length; i++) {
+            sb.append(all[i]).append('\n');
+        }
+        return sb.toString();
     }
 
     private String headerValue(ConsumerRecord<String, String> record, String headerName) {
