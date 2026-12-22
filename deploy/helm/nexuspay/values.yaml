@@ -1,5 +1,6 @@
 # Default values for NexusPay umbrella Helm chart.
-# Covers all 10 runnable Spring Boot 4 microservices plus optional Istio service mesh resources.
+# Covers all 10 domain/edge Spring Boot 4 microservices, internal-only status-monitor-service (8095),
+# and optional Istio service mesh resources.
 
 global:
   imageRegistry: ghcr.io/neolia-monu/nexuspay
@@ -108,7 +109,7 @@ configMap:
     SPRING_LIFECYCLE_TIMEOUT_PER_SHUTDOWN_PHASE: "30s"
     OUTBOX_MODE: "polling"
 
-# All 10 runnable NexusPay microservices.
+# All runnable NexusPay microservices (10 domain/edge + 1 internal-only SRE monitor).
 # common-lib and grpc-contracts are library JARs (not deployed as pods).
 services:
   config-server:
@@ -219,6 +220,19 @@ services:
     enabled: true
     replicaCount: 1
     port: 8086
+    serviceType: ClusterIP
+    profiles: ""
+    canary:
+      enabled: false
+      replicaCount: 1
+    extraEnv: {}
+
+  # Internal-only SRE status monitor console. Kept strictly ClusterIP with NO public Istio route.
+  status-monitor-service:
+    enabled: true
+    internalOnly: true
+    replicaCount: 1
+    port: 8095
     serviceType: ClusterIP
     profiles: ""
     canary:

@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Bootstrap NexusPay host on Amazon Linux 2023 (Docker + Compose plugin).
+dnf update -y
+dnf install -y docker git jq
+systemctl enable --now docker
+usermod -aG docker ec2-user || true
+
+# Install Docker Compose v2 CLI plugin
+mkdir -p /usr/local/lib/docker/cli-plugins
+COMPOSE_VERSION="v2.32.4"
+curl -fsSL "https://github.com/docker/compose/releases/download/$${COMPOSE_VERSION}/docker-compose-linux-x86_64" \
+  -o /usr/local/lib/docker/cli-plugins/docker-compose
+chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
+
+mkdir -p /opt/${project_name}
+cat <<'EOF' >/opt/${project_name}/.env.cloud
+PROJECT_NAME=${project_name}
+ENVIRONMENT=${environment}
+AWS_REGION=${aws_region}
+ECR_REPOSITORY_URL=${ecr_repo_url}
+RDS_ENDPOINT=${rds_endpoint}
+RDS_DB_NAME=${rds_db_name}
+CLOUDWATCH_LOG_GROUP=${log_group_name}
+# Security boundary: keep Grafana (3000) and status-monitor-service (8095) bound to loopback/private network only.
+STATUS_MONITOR_BIND=127.0.0.1:8095
+GRAFANA_BIND=127.0.0.1:3000
+EOF
+
+chmod 600 /opt/${project_name}/.env.cloud
+chown -R ec2-user:ec2-user /opt/${project_name}
+
+echo "NexusPay AWS Free-Tier host ready at $(date -u +%Y-%m-%dT%H:%M:%SZ)" >/var/log/nexuspay-bootstrap.log

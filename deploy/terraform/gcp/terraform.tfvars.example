@@ -1,0 +1,5 @@
+gcp_project_id        = "my-gcp-project-id"
+project_name          = "nexuspay"
+environment           = "dev"
+region                = "us-central1" # us-central1, us-east1, or us-west1 only
+enable_cloud_run_edge = false

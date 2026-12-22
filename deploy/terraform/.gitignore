@@ -1,0 +1,21 @@
+# Local Terraform directories and provider caches
+**/.terraform/*
+.terraform.lock.hcl
+
+# Terraform state files (may contain secrets)
+*.tfstate
+*.tfstate.*
+
+# Local variable files (may contain IPs, project IDs, or secrets)
+*.tfvars
+!*.tfvars.example
+*.tfvars.json
+
+# Crash logs and plans
+crash.log
+crash.*.log
+*.tfplan
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
