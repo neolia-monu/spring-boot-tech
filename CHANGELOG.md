@@ -7,8 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Planned
-- `v1.0.0`: Full-stack verification, documentation polish, and GA release
+### Future Roadmap
+- See open issues #16–#21 under the `Future Roadmap` milestone (Debezium CDC, gRPC transport, Helm + Istio, GraphQL federation, Virtual Threads load benchmark, Spring AI fraud scoring agent).
+
+## [1.0.0] - 2026-12-22
+
+### Added
+- Production-ready GA documentation polish in `README.md` covering all 8 modules with verified ports (`api-gateway:8080`, `ledger-service:8081`, `account-query-service:8082`, `settlement-batch-service:8083`, `discovery-server:8761`, `config-server:8888`, `auth-service:9000`), verified test matrix, CAP/DDIA/12-Factor mapping, `scripts/chaos-demo.ps1`, multi-stage Docker build guide, GitHub releases/milestones/roadmap links, and GitHub Projects V2 setup instructions.
+
+### Verified
+- Full 8-module Maven reactor (`mvn -B verify`): **73 passed, 0 failed, 0 errors, 0 skipped** (61 unit + 12 real Testcontainers 2.0.5 ITs).
+- `docker-compose config --quiet`: exit 0 (14 infrastructure services).
+- Releases `v0.1.0`, `v0.2.0`, `v0.3.0`, `v0.4.0`, and `v1.0.0` published; issues #1–#15 closed; `Future Roadmap` issues #16–#21 open for community contributions.
 
 ## [0.4.0] - 2026-12-22
 
