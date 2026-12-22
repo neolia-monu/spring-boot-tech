@@ -8,7 +8,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Future Roadmap
-- Releases `v1.4.0`–`v2.0.0` (Spring AI fraud scoring, Cross-Border Saga Orchestrator, Helm/Istio, Virtual Threads benchmark, and cross-platform DX/docs).
+- Releases `v1.5.0`–`v2.0.0` (Helm/Istio, Virtual Threads benchmark, and cross-platform DX/docs).
+
+## [1.4.0] - 2026-12-22
+
+### Added
+- **Spring AI Real-Time Fraud Scoring Agent (`fraud-scoring-service:8085`, Closes #21)**:
+  - AP Kafka sidecar consuming `ledger.events.v1` with PostgreSQL idempotency (`processed_fraud_events`) and Flyway `V1__init_fraud_schema.sql`.
+  - Hybrid scoring combining deterministic rule engine (high-value, flagged keywords, round-trip/self-transfer, velocity spike) with Spring AI `2.1.1` `ChatClient` backed by an offline `HeuristicFraudChatModel` default (plus `application-openai.yml` profile for live LLM providers).
+  - Wrapped AI evaluation in Resilience4j `@CircuitBreaker(name = "fraudAiModel", fallbackMethod = "evaluateFallback")` (propagating AI errors cleanly so repeated faults trip the breaker to `OPEN` and fall back deterministically).
+  - Publishes alerts (`riskScore >= threshold`) to Kafka `fraud.alerts.v1` with `X-Correlation-Id` and `traceparent` headers; exposes REST API (`GET /api/v1/fraud/alerts`, `GET /api/v1/fraud/alerts/{id}`, `POST /api/v1/fraud/evaluate`) and Micrometer metrics (`nexuspay_fraud_alerts_total`, `nexuspay_fraud_score`).
+- **Distributed Cross-Border Saga Orchestrator (`saga-orchestrator-service:8086`, Closes #22)**:
+  - Durable PostgreSQL Saga State Machine (Flyway `V1__init_saga_schema.sql`: `cross_border_sagas`, `saga_step_logs`, `saga_idempotency_keys`).
+  - Forward steps: `RESERVE_FX_QUOTE` → `DEBIT_SOURCE_LEDGER` → `CLEAR_EXTERNAL_RAIL` (protected by Boot 4 native `org.springframework.resilience.annotation.Retryable` + Resilience4j `@CircuitBreaker` + optional `application-chaos-monkey.yml` profile) → `COMPLETE_SETTLEMENT` emitting `SAGA_COMPLETED` to `saga.events.v1`.
+  - Automatic reverse compensation on failure: `CANCEL_EXTERNAL_RAIL` → `REFUND_SOURCE_LEDGER` → `RELEASE_FX_QUOTE` → `COMPENSATED` emitting `SAGA_COMPENSATED` to `saga.events.v1`, propagating `X-Correlation-Id` and `traceparent`.
+  - REST API: `POST /api/v1/sagas/cross-border`, `GET /api/v1/sagas/{id}`, `GET /api/v1/sagas`, `POST /api/v1/sagas/{id}/recover`.
+- **Architecture Decision Record**: Added [ADR-009](docs/adr/ADR-009-spring-ai-fraud-and-saga-orchestration.md) documenting AP AI sidecar isolation and Saga Orchestration vs Choreography trade-offs.
+- **Root Maven Build**: Added `spring-ai.version=2.1.1` and `org.springframework.ai:spring-ai-bom` to root `pom.xml`.
+- **Tests**: Added 16 unit tests + 2 real Testcontainers `2.0.5` ITs (`FraudScoringServiceIntegrationIT` and `SagaOrchestratorServiceIntegrationIT` with `postgres:16-alpine` + `apache/kafka:3.9.0`).
+
+### Verified
+- `mvn -B -pl common-lib,fraud-scoring-service,saga-orchestrator-service verify`: **27 passed, 0 failed, 0 errors, 0 skipped** (`common-lib`: 9; `fraud-scoring-service`: 11 unit + 1 IT; `saga-orchestrator-service`: 5 unit + 1 IT).
+- Resilience4j CB hardening fix (`6823abd`) verified: `AiAnomalyEvaluator` propagates exceptions to trip `fraudAiModel` to `OPEN` and fall back deterministically.
 
 ## [1.3.0] - 2026-12-22
 
