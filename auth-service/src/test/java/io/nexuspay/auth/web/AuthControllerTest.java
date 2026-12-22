@@ -34,6 +34,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "spring.cloud.consul.discovery.enabled=false",
         "spring.cloud.vault.enabled=false",
         "management.otlp.tracing.export.enabled=false",
+        "management.health.ldap.enabled=false",
         "nexuspay.security.issuer-uri=http://localhost:8081",
         "nexuspay.security.jwt-kid=test-kid",
         "nexuspay.security.clients.nexuspay-internal.secret=dev-client-secret",

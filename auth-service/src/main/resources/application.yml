@@ -1,0 +1,84 @@
+server:
+  port: ${SERVER_PORT:8081}
+
+spring:
+  application:
+    name: auth-service
+  threads:
+    virtual:
+      enabled: true
+  config:
+    import: optional:configserver:${CONFIG_SERVER_URL:http://localhost:8888}
+  ldap:
+    urls: ${LDAP_URL:ldap://localhost:389}
+    base: ${LDAP_BASE_DN:dc=nexuspay,dc=io}
+    username: ${LDAP_ADMIN_DN:cn=admin,dc=nexuspay,dc=io}
+    password: ${LDAP_ADMIN_PASSWORD:admin}
+  cloud:
+    consul:
+      host: ${CONSUL_HOST:localhost}
+      port: ${CONSUL_PORT:8500}
+      enabled: ${CONSUL_ENABLED:true}
+      discovery:
+        prefer-ip-address: true
+        health-check-path: /actuator/health
+        health-check-interval: 15s
+    vault:
+      enabled: false
+
+nexuspay:
+  security:
+    issuer-uri: ${JWT_ISSUER_URI:http://localhost:8081}
+    access-token-ttl: 15m
+    jwt-kid: ${JWT_KID:nexuspay-dev-key-1}
+    rsa-private-key-pem: ${JWT_RSA_PRIVATE_KEY_PEM:}
+    rsa-public-key-pem: ${JWT_RSA_PUBLIC_KEY_PEM:}
+    clients:
+      nexuspay-settlement:
+        secret: ${SETTLEMENT_CLIENT_SECRET:settlement-dev-secret}
+        roles:
+          - ROLE_SERVICE
+        scope: ledger:read settlements:write
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      show-details: always
+      probes:
+        enabled: true
+  metrics:
+    tags:
+      platform: nexuspay
+      service: ${spring.application.name}
+  tracing:
+    sampling:
+      probability: 1.0
+  otlp:
+    tracing:
+      endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT:http://localhost:4318/v1/traces}
+
+logging:
+  pattern:
+    level: "%5p [${spring.application.name:},%X{traceId:-},%X{spanId:-},%X{correlationId:-}]"
+
+---
+spring:
+  config:
+    activate:
+      on-profile: vault
+    import: optional:vault://
+  cloud:
+    vault:
+      enabled: true
+      uri: ${VAULT_ADDR:http://localhost:8200}
+      authentication: TOKEN
+      token: ${VAULT_TOKEN:nexuspay-dev-token}
+      kv:
+        enabled: true
+        backend: secret
+        default-context: auth-service
+        application-name: auth-service

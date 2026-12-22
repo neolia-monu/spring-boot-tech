@@ -10,18 +10,22 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
-import org.testcontainers.containers.BindMode;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.wait.strategy.Wait;
+import org.testcontainers.images.builder.Transferable;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 
@@ -43,8 +47,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Testcontainers
 class AuthServiceOpenLdapIT {
 
-    private static final String LDIF_HOST_PATH = Path.of("../docker/openldap/bootstrap.ldif")
-            .toAbsolutePath().normalize().toString();
+    private static final String BOOTSTRAP_LDIF = loadUnixLdif(
+            Path.of("../docker/openldap/bootstrap.ldif").toAbsolutePath().normalize()
+    );
 
     @Container
     @SuppressWarnings("resource")
@@ -53,14 +58,21 @@ class AuthServiceOpenLdapIT {
             .withEnv("LDAP_DOMAIN", "nexuspay.io")
             .withEnv("LDAP_ADMIN_PASSWORD", "admin")
             .withExposedPorts(389)
-            .withFileSystemBind(
-                    LDIF_HOST_PATH,
-                    "/container/service/slapd/assets/config/bootstrap/ldif/custom/50-bootstrap.ldif",
-                    BindMode.READ_ONLY
+            .withCopyToContainer(
+                    Transferable.of(BOOTSTRAP_LDIF.getBytes(StandardCharsets.UTF_8), 0644),
+                    "/container/service/slapd/assets/config/bootstrap/ldif/custom/50-bootstrap.ldif"
             )
             .withCommand("--copy-service")
             .waitingFor(Wait.forLogMessage(".*slapd starting.*\\n", 1)
                     .withStartupTimeout(Duration.ofSeconds(60)));
+
+    private static String loadUnixLdif(Path path) {
+        try {
+            return Files.readString(path, StandardCharsets.UTF_8).replace("\r\n", "\n");
+        } catch (IOException ex) {
+            throw new UncheckedIOException("Failed to read bootstrap LDIF at " + path, ex);
+        }
+    }
 
     @DynamicPropertySource
     static void ldapProperties(DynamicPropertyRegistry registry) {
