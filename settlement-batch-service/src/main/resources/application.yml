@@ -43,6 +43,21 @@ nexuspay:
       enabled: false
       cron: "0 0 2 * * *"
 
+resilience4j:
+  circuitbreaker:
+    instances:
+      clearingHouse:
+        register-health-indicator: true
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 15s
+        permitted-number-of-calls-in-half-open-state: 3
+
+chaos:
+  monkey:
+    enabled: false
+
 management:
   endpoints:
     web:
@@ -53,6 +68,9 @@ management:
       show-details: always
       probes:
         enabled: true
+  health:
+    circuitbreakers:
+      enabled: true
   metrics:
     tags:
       platform: nexuspay
@@ -67,6 +85,40 @@ management:
 logging:
   pattern:
     level: "%5p [${spring.application.name:},%X{traceId:-},%X{spanId:-},%X{correlationId:-}]"
+
+---
+spring:
+  config:
+    activate:
+      on-profile: chaos-monkey
+
+chaos:
+  monkey:
+    enabled: true
+    watcher:
+      service: true
+      controller: false
+      rest-controller: false
+      repository: false
+      component: false
+    assaults:
+      level: 1
+      latency-active: false
+      exceptions-active: false
+      kill-application-active: false
+      watched-custom-services:
+        - io.nexuspay.settlement.service.ClearingHouseGateway
+
+management:
+  endpoint:
+    chaosmonkey:
+      access: unrestricted
+    chaosmonkeyjmx:
+      access: unrestricted
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics,chaosmonkey
 
 ---
 spring:
