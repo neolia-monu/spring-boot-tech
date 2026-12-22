@@ -1,0 +1,54 @@
+server:
+  port: 8085
+  shutdown: graceful
+
+spring:
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_PRIMARY_HOST:localhost}:${POSTGRES_PRIMARY_PORT:5432}/${POSTGRES_DB:nexuspay}
+    username: ${POSTGRES_USER:nexuspay}
+    password: ${POSTGRES_PASSWORD:nexuspay}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: fraud-scoring-service
+      auto-offset-reset: earliest
+
+logging:
+  structured:
+    format:
+      console: logstash
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      fraudAiModel:
+        sliding-window-size: 6
+        minimum-number-of-calls: 3
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 15s
+        permitted-number-of-calls-in-half-open-state: 2
+
+nexuspay:
+  fraud:
+    cap-mode: AP
+    alert-threshold: 60
+    high-value-threshold: 10000
+    velocity-window-minutes: 10
+    velocity-spike-count: 3
+    flagged-pattern: "(?i)(sanctioned|urgent-wire|shell)"
+    topics:
+      ledger-events: ledger.events.v1
+      fraud-alerts: fraud.alerts.v1
+    # Activate SPRING_PROFILES_ACTIVE=openai with spring-ai-starter-model-openai and OPENAI_API_KEY
+    # to replace the default offline HeuristicFraudChatModel with a live OpenAI model.

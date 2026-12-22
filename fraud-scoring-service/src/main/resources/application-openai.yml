@@ -1,0 +1,12 @@
+# Optional profile for switching from the offline HeuristicFraudChatModel to a live LLM provider.
+# Activate with: SPRING_PROFILES_ACTIVE=openai
+# Add dependency org.springframework.ai:spring-ai-starter-model-openai to fraud-scoring-service/pom.xml
+# and supply OPENAI_API_KEY via Vault or environment variable (never commit keys to git).
+spring:
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY:}
+      chat:
+        options:
+          model: ${OPENAI_CHAT_MODEL:gpt-4o-mini}
+          temperature: 0.0
