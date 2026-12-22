@@ -1,0 +1,108 @@
+{{- $root := . -}}
+{{- range $name, $svc := .Values.services }}
+{{- if $svc.enabled }}
+{{- $tracks := list (dict "suffix" "" "version" "v1" "replicas" (default 1 $svc.replicaCount) "tag" (default $root.Values.global.imageTag $svc.imageTag)) -}}
+{{- if and $svc.canary $svc.canary.enabled -}}
+{{- $tracks = append $tracks (dict "suffix" "-canary" "version" "v2" "replicas" (default 1 $svc.canary.replicaCount) "tag" (default (printf "%s-canary" $root.Values.global.imageTag) $svc.canary.imageTag)) -}}
+{{- end -}}
+{{- range $track := $tracks }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ printf "%s%s" $name $track.suffix }}
+  labels:
+    {{- include "nexuspay.labels" $root | nindent 4 }}
+    {{- include "nexuspay.serviceSelectorLabels" (dict "serviceName" $name "releaseName" $root.Release.Name) | nindent 4 }}
+    version: {{ $track.version | quote }}
+spec:
+  replicas: {{ $track.replicas }}
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      {{- include "nexuspay.serviceSelectorLabels" (dict "serviceName" $name "releaseName" $root.Release.Name) | nindent 6 }}
+      version: {{ $track.version | quote }}
+  template:
+    metadata:
+      labels:
+        {{- include "nexuspay.serviceSelectorLabels" (dict "serviceName" $name "releaseName" $root.Release.Name) | nindent 8 }}
+        version: {{ $track.version | quote }}
+      annotations:
+        prometheus.io/port: {{ $svc.port | quote }}
+        {{- with $root.Values.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      serviceAccountName: {{ include "nexuspay.serviceAccountName" $root }}
+      terminationGracePeriodSeconds: {{ $root.Values.terminationGracePeriodSeconds }}
+      {{- with $root.Values.global.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        {{- toYaml $root.Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: {{ $name }}
+          image: {{ printf "%s/%s:%s" $root.Values.global.imageRegistry $name $track.tag | quote }}
+          imagePullPolicy: {{ $root.Values.global.imagePullPolicy }}
+          securityContext:
+            {{- toYaml $root.Values.containerSecurityContext | nindent 12 }}
+          ports:
+            - name: http
+              containerPort: {{ $svc.port }}
+              protocol: TCP
+            {{- if $svc.grpcPort }}
+            - name: grpc
+              containerPort: {{ $svc.grpcPort }}
+              protocol: TCP
+            {{- end }}
+          envFrom:
+            {{- if $root.Values.configMap.create }}
+            - configMapRef:
+                name: {{ include "nexuspay.configMapName" $root }}
+            {{- end }}
+            {{- if $root.Values.global.existingSecretName }}
+            - secretRef:
+                name: {{ $root.Values.global.existingSecretName }}
+                optional: true
+            {{- end }}
+          env:
+            - name: SERVER_PORT
+              value: {{ $svc.port | quote }}
+            {{- if $svc.profiles }}
+            - name: SPRING_PROFILES_ACTIVE
+              value: {{ $svc.profiles | quote }}
+            {{- end }}
+            {{- range $k, $v := $svc.extraEnv }}
+            - name: {{ $k }}
+              value: {{ $v | quote }}
+            {{- end }}
+          startupProbe:
+            httpGet:
+              path: {{ $root.Values.probes.startup.path }}
+              port: http
+            initialDelaySeconds: {{ $root.Values.probes.startup.initialDelaySeconds }}
+            periodSeconds: {{ $root.Values.probes.startup.periodSeconds }}
+            timeoutSeconds: {{ $root.Values.probes.startup.timeoutSeconds }}
+            failureThreshold: {{ $root.Values.probes.startup.failureThreshold }}
+          readinessProbe:
+            httpGet:
+              path: {{ $root.Values.probes.readiness.path }}
+              port: http
+            initialDelaySeconds: {{ $root.Values.probes.readiness.initialDelaySeconds }}
+            periodSeconds: {{ $root.Values.probes.readiness.periodSeconds }}
+            timeoutSeconds: {{ $root.Values.probes.readiness.timeoutSeconds }}
+            failureThreshold: {{ $root.Values.probes.readiness.failureThreshold }}
+          livenessProbe:
+            httpGet:
+              path: {{ $root.Values.probes.liveness.path }}
+              port: http
+            initialDelaySeconds: {{ $root.Values.probes.liveness.initialDelaySeconds }}
+            periodSeconds: {{ $root.Values.probes.liveness.periodSeconds }}
+            timeoutSeconds: {{ $root.Values.probes.liveness.timeoutSeconds }}
+            failureThreshold: {{ $root.Values.probes.liveness.failureThreshold }}
+          resources:
+            {{- toYaml (default $root.Values.defaultResources $svc.resources) | nindent 12 }}
+{{- end }}
+{{- end }}
+{{- end }}

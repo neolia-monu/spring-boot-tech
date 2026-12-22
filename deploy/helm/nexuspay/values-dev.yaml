@@ -1,0 +1,35 @@
+# Development environment overrides (single replica, relaxed resources, Istio disabled).
+global:
+  environment: dev
+  imageTag: "dev-latest"
+  imagePullPolicy: Always
+
+defaultResources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+defaultHpa:
+  enabled: false
+
+defaultPdb:
+  enabled: false
+
+configMap:
+  data:
+    OUTBOX_MODE: "polling"
+    MANAGEMENT_TRACING_SAMPLING_PROBABILITY: "1.0"
+
+services:
+  api-gateway:
+    replicaCount: 1
+  ledger-service:
+    replicaCount: 1
+  account-query-service:
+    replicaCount: 1
+
+istio:
+  enabled: false

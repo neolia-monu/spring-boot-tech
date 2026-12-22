@@ -1,0 +1,23 @@
+{{- if .Values.istio.enabled }}
+apiVersion: networking.istio.io/v1
+kind: Gateway
+metadata:
+  name: {{ .Values.istio.gateway.name }}
+  labels:
+    {{- include "nexuspay.labels" . | nindent 4 }}
+spec:
+  selector:
+    {{- toYaml .Values.istio.gateway.selector | nindent 4 }}
+  servers:
+    - port:
+        number: {{ ternary 443 80 .Values.istio.gateway.tls.enabled }}
+        name: {{ ternary "https" "http" .Values.istio.gateway.tls.enabled }}
+        protocol: {{ ternary "HTTPS" "HTTP" .Values.istio.gateway.tls.enabled }}
+      {{- if .Values.istio.gateway.tls.enabled }}
+      tls:
+        mode: SIMPLE
+        credentialName: {{ .Values.istio.gateway.tls.credentialName }}
+      {{- end }}
+      hosts:
+        {{- toYaml .Values.istio.gateway.hosts | nindent 8 }}
+{{- end }}

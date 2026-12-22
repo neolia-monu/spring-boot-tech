@@ -1,0 +1,79 @@
+# Production environment overrides (HA replicas, HPA + PDB, CDC outbox, Istio STRICT mTLS + 90/10 canary).
+global:
+  environment: prod
+  imageTag: "2.0.0"
+  imagePullPolicy: IfNotPresent
+
+defaultResources:
+  requests:
+    cpu: 500m
+    memory: 768Mi
+  limits:
+    cpu: 2000m
+    memory: 1536Mi
+
+defaultHpa:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 8
+  targetCPUUtilizationPercentage: 65
+  targetMemoryUtilizationPercentage: 80
+
+defaultPdb:
+  enabled: true
+  minAvailable: 1
+
+configMap:
+  data:
+    OUTBOX_MODE: "cdc"
+    MANAGEMENT_TRACING_SAMPLING_PROBABILITY: "0.1"
+
+services:
+  config-server:
+    replicaCount: 2
+    profiles: "native,vault"
+  discovery-server:
+    replicaCount: 2
+  auth-service:
+    replicaCount: 2
+  api-gateway:
+    replicaCount: 3
+  ledger-service:
+    replicaCount: 3
+    canary:
+      enabled: true
+      replicaCount: 1
+    extraEnv:
+      SPRING_GRPC_SERVER_PORT: "9091"
+      OUTBOX_MODE: "cdc"
+  account-query-service:
+    replicaCount: 3
+    extraEnv:
+      NEXUSPAY_ACCOUNT_QUERY_TRANSPORT: "grpc"
+  settlement-batch-service:
+    replicaCount: 1
+    pdb:
+      enabled: false
+    hpa:
+      enabled: false
+  graphql-gateway:
+    replicaCount: 2
+  fraud-scoring-service:
+    replicaCount: 2
+  saga-orchestrator-service:
+    replicaCount: 2
+
+istio:
+  enabled: true
+  gateway:
+    hosts:
+      - "api.nexuspay.io"
+    tls:
+      enabled: true
+      credentialName: nexuspay-prod-tls
+  mtls:
+    mode: STRICT
+  canary:
+    stableWeight: 90
+    canaryWeight: 10
+    targetService: ledger-service

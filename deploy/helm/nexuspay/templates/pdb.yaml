@@ -1,0 +1,21 @@
+{{- $root := . -}}
+{{- range $name, $svc := .Values.services }}
+{{- if $svc.enabled }}
+{{- $pdb := mergeOverwrite (deepCopy $root.Values.defaultPdb) (default (dict) $svc.pdb) -}}
+{{- if $pdb.enabled }}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "nexuspay.labels" $root | nindent 4 }}
+    {{- include "nexuspay.serviceSelectorLabels" (dict "serviceName" $name "releaseName" $root.Release.Name) | nindent 4 }}
+spec:
+  minAvailable: {{ $pdb.minAvailable }}
+  selector:
+    matchLabels:
+      {{- include "nexuspay.serviceSelectorLabels" (dict "serviceName" $name "releaseName" $root.Release.Name) | nindent 6 }}
+{{- end }}
+{{- end }}
+{{- end }}

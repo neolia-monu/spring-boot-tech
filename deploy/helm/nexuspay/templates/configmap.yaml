@@ -1,0 +1,28 @@
+{{- if .Values.configMap.create -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "nexuspay.configMapName" . }}
+  labels:
+    {{- include "nexuspay.labels" . | nindent 4 }}
+data:
+  SPRING_CONFIG_IMPORT: {{ printf "optional:configserver:%s" .Values.global.configServerUrl | quote }}
+  CONSUL_HOST: {{ .Values.global.consulHost | quote }}
+  CONSUL_PORT: {{ .Values.global.consulPort | quote }}
+  OTEL_EXPORTER_OTLP_ENDPOINT: {{ .Values.global.otelEndpoint | quote }}
+  KAFKA_BOOTSTRAP_SERVERS: {{ .Values.global.kafkaBootstrapServers | quote }}
+  POSTGRES_PRIMARY_HOST: {{ .Values.global.postgresPrimaryHost | quote }}
+  POSTGRES_PRIMARY_PORT: {{ .Values.global.postgresPrimaryPort | quote }}
+  POSTGRES_REPLICA_HOST: {{ .Values.global.postgresReplicaHost | quote }}
+  POSTGRES_REPLICA_PORT: {{ .Values.global.postgresReplicaPort | quote }}
+  POSTGRES_DB: {{ .Values.global.postgresDb | quote }}
+  REDIS_HOST: {{ .Values.global.redisHost | quote }}
+  REDIS_PORT: {{ .Values.global.redisPort | quote }}
+  REDIS_MASTER_HOST: {{ .Values.global.redisHost | quote }}
+  REDIS_MASTER_PORT: {{ .Values.global.redisPort | quote }}
+  JWT_ISSUER_URI: {{ .Values.global.jwtIssuerUri | quote }}
+  VAULT_ADDR: {{ .Values.global.vaultAddr | quote }}
+  {{- range $key, $val := .Values.configMap.data }}
+  {{ $key }}: {{ $val | quote }}
+  {{- end }}
+{{- end }}

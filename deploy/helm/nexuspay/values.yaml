@@ -1,0 +1,257 @@
+# Default values for NexusPay umbrella Helm chart.
+# Covers all 10 runnable Spring Boot 4 microservices plus optional Istio service mesh resources.
+
+global:
+  imageRegistry: ghcr.io/neolia-monu/nexuspay
+  imageTag: "2.0.0"
+  imagePullPolicy: IfNotPresent
+  imagePullSecrets: []
+  environment: default
+  configServerUrl: "http://config-server:8888"
+  consulHost: "consul"
+  consulPort: 8500
+  otelEndpoint: "http://otel-collector:4318/v1/traces"
+  kafkaBootstrapServers: "kafka:9092"
+  postgresPrimaryHost: "postgres-primary"
+  postgresPrimaryPort: 5432
+  postgresReplicaHost: "postgres-replica"
+  postgresReplicaPort: 5432
+  postgresDb: "nexuspay"
+  redisHost: "redis-master"
+  redisPort: 6379
+  jwtIssuerUri: "http://auth-service:9000"
+  vaultAddr: "http://vault:8200"
+  existingSecretName: "nexuspay-secrets"
+
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  automount: false
+  annotations: {}
+  name: ""
+
+podAnnotations:
+  prometheus.io/scrape: "true"
+  prometheus.io/path: "/actuator/prometheus"
+
+# Baseline non-root pod & container security contexts (12-Factor / CIS K8s Benchmark).
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  fsGroup: 10001
+  seccompProfile:
+    type: RuntimeDefault
+
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: false
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  capabilities:
+    drop:
+      - ALL
+
+terminationGracePeriodSeconds: 30
+
+# Default Spring Boot Actuator health probes (aligned with config-repo/application.yml).
+probes:
+  startup:
+    path: /actuator/health/readiness
+    initialDelaySeconds: 10
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 24
+  readiness:
+    path: /actuator/health/readiness
+    initialDelaySeconds: 15
+    periodSeconds: 10
+    timeoutSeconds: 3
+    failureThreshold: 3
+  liveness:
+    path: /actuator/health/liveness
+    initialDelaySeconds: 30
+    periodSeconds: 15
+    timeoutSeconds: 3
+    failureThreshold: 3
+
+defaultResources:
+  requests:
+    cpu: 250m
+    memory: 512Mi
+  limits:
+    cpu: 1000m
+    memory: 1Gi
+
+defaultHpa:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 4
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+defaultPdb:
+  enabled: false
+  minAvailable: 1
+
+# Shared non-secret environment variables injected via ConfigMap.
+configMap:
+  create: true
+  data:
+    SPRING_THREADS_VIRTUAL_ENABLED: "true"
+    MANAGEMENT_ENDPOINT_HEALTH_PROBES_ENABLED: "true"
+    LOGGING_STRUCTURED_FORMAT_CONSOLE: "logstash"
+    SERVER_SHUTDOWN: "graceful"
+    SPRING_LIFECYCLE_TIMEOUT_PER_SHUTDOWN_PHASE: "30s"
+    OUTBOX_MODE: "polling"
+
+# All 10 runnable NexusPay microservices.
+# common-lib and grpc-contracts are library JARs (not deployed as pods).
+services:
+  config-server:
+    enabled: true
+    replicaCount: 1
+    port: 8888
+    serviceType: ClusterIP
+    profiles: "native"
+    canary:
+      enabled: false
+      replicaCount: 1
+    extraEnv: {}
+
+  discovery-server:
+    enabled: true
+    replicaCount: 1
+    port: 8761
+    serviceType: ClusterIP
+    profiles: ""
+    canary:
+      enabled: false
+      replicaCount: 1
+    extraEnv: {}
+
+  auth-service:
+    enabled: true
+    replicaCount: 1
+    port: 9000
+    serviceType: ClusterIP
+    profiles: ""
+    canary:
+      enabled: false
+      replicaCount: 1
+    extraEnv:
+      LDAP_URL: "ldap://openldap:389"
+      LDAP_BASE_DN: "dc=nexuspay,dc=io"
+
+  api-gateway:
+    enabled: true
+    replicaCount: 2
+    port: 8080
+    serviceType: ClusterIP
+    profiles: ""
+    canary:
+      enabled: false
+      replicaCount: 1
+    extraEnv: {}
+
+  ledger-service:
+    enabled: true
+    replicaCount: 2
+    port: 8081
+    grpcPort: 9091
+    serviceType: ClusterIP
+    profiles: ""
+    canary:
+      enabled: false
+      replicaCount: 1
+    extraEnv:
+      SPRING_GRPC_SERVER_PORT: "9091"
+
+  account-query-service:
+    enabled: true
+    replicaCount: 2
+    port: 8082
+    serviceType: ClusterIP
+    profiles: ""
+    canary:
+      enabled: false
+      replicaCount: 1
+    extraEnv:
+      NEXUSPAY_ACCOUNT_QUERY_TRANSPORT: "rest"
+
+  settlement-batch-service:
+    enabled: true
+    replicaCount: 1
+    port: 8083
+    serviceType: ClusterIP
+    profiles: ""
+    canary:
+      enabled: false
+      replicaCount: 1
+    extraEnv: {}
+
+  graphql-gateway:
+    enabled: true
+    replicaCount: 1
+    port: 8084
+    serviceType: ClusterIP
+    profiles: ""
+    canary:
+      enabled: false
+      replicaCount: 1
+    extraEnv: {}
+
+  fraud-scoring-service:
+    enabled: true
+    replicaCount: 1
+    port: 8085
+    serviceType: ClusterIP
+    profiles: ""
+    canary:
+      enabled: false
+      replicaCount: 1
+    extraEnv: {}
+
+  saga-orchestrator-service:
+    enabled: true
+    replicaCount: 1
+    port: 8086
+    serviceType: ClusterIP
+    profiles: ""
+    canary:
+      enabled: false
+      replicaCount: 1
+    extraEnv: {}
+
+# Istio Service Mesh configuration (Gateway, VirtualService 90/10 canary, DestinationRule, PeerAuthentication).
+istio:
+  enabled: false
+  gateway:
+    name: nexuspay-gateway
+    selector:
+      istio: ingressgateway
+    hosts:
+      - "api.nexuspay.local"
+    tls:
+      enabled: false
+      credentialName: nexuspay-tls-cert
+  mtls:
+    mode: STRICT
+  canary:
+    stableWeight: 90
+    canaryWeight: 10
+    targetService: ledger-service
+  virtualService:
+    timeout: 5s
+    retries:
+      attempts: 3
+      perTryTimeout: 2s
+      retryOn: "5xx,reset,connect-failure,refused-stream"
+  outlierDetection:
+    consecutive5xxErrors: 5
+    interval: 10s
+    baseEjectionTime: 30s
+    maxEjectionPercent: 50
