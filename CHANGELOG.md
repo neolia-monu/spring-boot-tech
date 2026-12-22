@@ -8,7 +8,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Future Roadmap
-- Releases `v1.3.0`–`v2.0.0` (GraphQL federation, Spring AI fraud scoring, Cross-Border Saga Orchestrator, Helm/Istio, Virtual Threads benchmark, and cross-platform DX/docs).
+- Releases `v1.4.0`–`v2.0.0` (Spring AI fraud scoring, Cross-Border Saga Orchestrator, Helm/Istio, Virtual Threads benchmark, and cross-platform DX/docs).
+
+## [1.3.0] - 2026-12-22
+
+### Added
+- **GraphQL Federation Gateway (`graphql-gateway:8084`, Closes #19)**: New Apollo Federation v2 subgraph module (`federation-graphql-java-support:7.1.1` aligned with Boot `4.2.1` / `graphql-java:26.2`) exposing federated entities (`Account`, `Transfer`, `SettlementBatch`, `PlatformOverview`) with `@key` directives, `_entities` resolver, and `_service { sdl }`.
+- **Query Guardrails**: Configured `MaxQueryDepthInstrumentation(6)` and `MaxQueryComplexityInstrumentation(50)` blocking abusive or deeply nested queries.
+- **Resilience & Security**: Wrapped downstream `RestClient` adapters (`AccountQueryClient`, `LedgerClient`, `SettlementClient`) in Resilience4j `@CircuitBreaker` with graceful degraded fallbacks, plus OAuth2 JWT Resource Server enforcement toggled via `nexuspay.graphql.security.enabled` (default `true`).
+- **Config & Operations**: Added `config-repo/graphql-gateway.yml`, `server.shutdown: graceful` (`30s`), and structured JSON (`logstash`) console logging.
+- **Tests**: Added `GraphQlFederationTest` (6), `GraphQlResilienceTest` (2), and `GraphQlSecurityAndLimitsTest` (4).
+
+### Verified
+- `mvn -B -pl common-lib,graphql-gateway verify`: **21 passed, 0 failed, 0 errors, 0 skipped** (`common-lib`: 9; `graphql-gateway`: 12).
 
 ## [1.2.0] - 2026-12-22
 
