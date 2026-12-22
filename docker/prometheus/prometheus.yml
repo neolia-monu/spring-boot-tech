@@ -1,6 +1,8 @@
 global:
   scrape_interval: 15s
   evaluation_interval: 15s
+  external_labels:
+    platform: nexuspay
 
 scrape_configs:
   - job_name: prometheus
@@ -10,13 +12,67 @@ scrape_configs:
   - job_name: nexuspay-platform
     metrics_path: /actuator/prometheus
     static_configs:
-      - targets:
-          - host.docker.internal:8888
-          - host.docker.internal:8761
-          - host.docker.internal:9000
-          - host.docker.internal:8080
-          - host.docker.internal:8081
-          - host.docker.internal:8082
-          - host.docker.internal:8083
+      # Edge tier
+      - targets: ["host.docker.internal:8080"]
         labels:
+          service: api-gateway
+          tier: Edge
+          platform: nexuspay
+      - targets: ["host.docker.internal:8084"]
+        labels:
+          service: graphql-gateway
+          tier: Edge
+          platform: nexuspay
+
+      # Core Domain tier
+      - targets: ["host.docker.internal:8081"]
+        labels:
+          service: ledger-service
+          tier: Core Domain
+          platform: nexuspay
+      - targets: ["host.docker.internal:8082"]
+        labels:
+          service: account-query-service
+          tier: Core Domain
+          platform: nexuspay
+      - targets: ["host.docker.internal:8083"]
+        labels:
+          service: settlement-batch-service
+          tier: Core Domain
+          platform: nexuspay
+
+      # AI & Orchestration tier
+      - targets: ["host.docker.internal:8085"]
+        labels:
+          service: fraud-scoring-service
+          tier: AI & Orchestration
+          platform: nexuspay
+      - targets: ["host.docker.internal:8086"]
+        labels:
+          service: saga-orchestrator-service
+          tier: AI & Orchestration
+          platform: nexuspay
+
+      # Platform Infra tier
+      - targets: ["host.docker.internal:8888"]
+        labels:
+          service: config-server
+          tier: Platform Infra
+          platform: nexuspay
+      - targets: ["host.docker.internal:8761"]
+        labels:
+          service: discovery-server
+          tier: Platform Infra
+          platform: nexuspay
+      - targets: ["host.docker.internal:9000"]
+        labels:
+          service: auth-service
+          tier: Platform Infra
+          platform: nexuspay
+
+      # Internal Ops tier
+      - targets: ["host.docker.internal:8095"]
+        labels:
+          service: status-monitor-service
+          tier: Internal Ops
           platform: nexuspay
