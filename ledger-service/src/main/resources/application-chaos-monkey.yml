@@ -1,0 +1,17 @@
+chaos:
+  monkey:
+    enabled: true
+    watcher:
+      rest-controller: true
+      service: true
+      repository: false
+    assaults:
+      level: 3
+      latency-active: false
+      exceptions-active: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics,chaosmonkey
