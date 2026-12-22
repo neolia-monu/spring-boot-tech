@@ -196,7 +196,8 @@ class StatusMonitorIntegrationIT {
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
         assertThat(prometheus)
-                .contains("nexuspay_platform_services_total")
+                // Micrometer registers nexuspay_platform_services_total; Prometheus 1.x OpenMetrics strips _total from GAUGEs
+                .contains("nexuspay_platform_services{")
                 .contains("nexuspay_platform_services_up")
                 .contains("nexuspay_platform_services_degraded")
                 .contains("nexuspay_platform_services_down")
