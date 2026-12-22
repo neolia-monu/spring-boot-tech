@@ -14,7 +14,7 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          jwk-set-uri: ${JWK_SET_URI:http://localhost:8081/.well-known/jwks.json}
+          jwk-set-uri: ${JWK_SET_URI:http://localhost:9000/.well-known/jwks.json}
   cloud:
     consul:
       host: ${CONSUL_HOST:localhost}

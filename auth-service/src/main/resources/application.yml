@@ -1,5 +1,5 @@
 server:
-  port: ${SERVER_PORT:8081}
+  port: ${SERVER_PORT:9000}
 
 spring:
   application:
@@ -28,7 +28,7 @@ spring:
 
 nexuspay:
   security:
-    issuer-uri: ${JWT_ISSUER_URI:http://localhost:8081}
+    issuer-uri: ${JWT_ISSUER_URI:http://localhost:9000}
     access-token-ttl: 15m
     jwt-kid: ${JWT_KID:nexuspay-dev-key-1}
     rsa-private-key-pem: ${JWT_RSA_PRIVATE_KEY_PEM:}

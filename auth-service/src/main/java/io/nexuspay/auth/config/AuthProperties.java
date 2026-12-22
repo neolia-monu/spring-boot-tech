@@ -10,7 +10,7 @@ import java.util.Map;
 @ConfigurationProperties(prefix = "nexuspay.security")
 public class AuthProperties {
 
-    private String issuerUri = "http://localhost:8081";
+    private String issuerUri = "http://localhost:9000";
     private Duration accessTokenTtl = Duration.ofMinutes(15);
     private String jwtKid = "nexuspay-dev-key-1";
     private String rsaPrivateKeyPem;
