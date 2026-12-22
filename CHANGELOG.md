@@ -8,7 +8,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Future Roadmap
-- See open issues #17–#22 under the `Future Roadmap` milestone (gRPC transport, Helm + Istio, GraphQL federation, Virtual Threads load benchmark, Spring AI fraud scoring agent, Distributed Saga Orchestrator & Compensation Engine).
+- Releases `v1.3.0`–`v2.0.0` (GraphQL federation, Spring AI fraud scoring, Cross-Border Saga Orchestrator, Helm/Istio, Virtual Threads benchmark, and cross-platform DX/docs).
+
+## [1.2.0] - 2026-12-22
+
+### Added
+- **Shared gRPC Contract Module (`grpc-contracts`, Closes #17)**: Added `src/main/proto/nexuspay/ledger/v1/ledger.proto` (`LedgerGrpcService` with `GetAccountBalance`, `GetTransferStatus`, `CheckSufficientFunds`) using decimal strings for exact financial amounts and ISO-8601 UTC strings for timestamps. Compiled with `protobuf-maven-plugin:5.1.13` / `protoc:4.36.2` plus wire-compatible `LedgerGrpcServiceGrpc.java` using standard `io.grpc` APIs.
+- **Ledger gRPC Server (`ledger-service`)**: Added `LedgerGrpcServerService` (`spring.grpc.server.port`, default `9091`) and `GrpcCorrelationServerInterceptor` extracting `X-Correlation-Id` and `traceparent` metadata into SLF4J MDC (echoing correlation IDs and clearing MDC in `finally` blocks), with `NOT_FOUND` and `INVALID_ARGUMENT` gRPC status mappings.
+- **Account Query gRPC Client (`account-query-service`)**: Added dual-mode transport toggle (`nexuspay.account-query.transport`, env `ACCOUNT_QUERY_TRANSPORT`, default `rest`), `LedgerGrpcClient` (`spring.grpc.client.channel.ledger.target`, default `static://localhost:9091`) wrapped in Resilience4j `@CircuitBreaker(name = "ledgerAuthoritative")` with stale cache/replica fallback, and `GrpcCorrelationClientInterceptor` propagating `X-Correlation-Id` and `traceparent`.
+- **Architecture Decision Record**: Added [ADR-008](docs/adr/ADR-008-grpc-inter-service-transport.md) documenting gRPC/Protobuf vs REST/JSON trade-offs, edge vs internal boundaries, W3C/correlation propagation, and the Windows WDAC-compliant stub strategy.
+- **Tests**: Added `LedgerGrpcServerTest` (6 unit), `LedgerGrpcClientTest` (5 unit), and `GrpcTransportSmokeTest` (2 unit — verifying `Protobuf=117 bytes vs JSON=209 bytes`, **44.0% smaller**).
+
+### Verified
+- `mvn -B -pl common-lib,grpc-contracts,ledger-service,account-query-service verify`: **52 passed, 0 failed, 0 errors, 0 skipped** (48 unit + 4 real Testcontainers 2.0.5 ITs).
 
 ## [1.1.0] - 2026-12-22
 

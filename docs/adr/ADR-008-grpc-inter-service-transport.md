@@ -24,7 +24,7 @@ At the same time, Spring Boot `4.2.1` provides first-party gRPC starters (`sprin
 
 2. **Edge Boundary vs. Internal Hops**:
    - **External / Edge (`api-gateway` -> clients)**: Remains **REST/JSON** (RFC 7807 `ProblemDetail`) for browser, mobile, curl, and partner API compatibility.
-   - **Internal (`account-query-service` -> `ledger-service`)**: Supports **dual-mode transport** toggled via `nexuspay.account-query.transport` (`ACCOUNT_QUERY_TRANSPORT`), defaulting to `rest` so existing deployments and REST tests remain unchanged while `grpc` opts into the HTTP/2 Protobuf channel (`spring.grpc.client.channels.ledger.address`, default `static://localhost:9091`).
+   - **Internal (`account-query-service` -> `ledger-service`)**: Supports **dual-mode transport** toggled via `nexuspay.account-query.transport` (`ACCOUNT_QUERY_TRANSPORT`), defaulting to `rest` so existing deployments and REST tests remain unchanged while `grpc` opts into the HTTP/2 Protobuf channel (`spring.grpc.client.channel.ledger.target`, default `static://localhost:9091`).
    - `ledger-service` exposes its gRPC server on port `9091` (`GRPC_SERVER_PORT`, separate from HTTP `8081`).
 
 3. **Correlation & W3C Trace Context Metadata Propagation**:
