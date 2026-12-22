@@ -14,4 +14,4 @@ Define shared contracts in `common-lib`:
 
 ## Consequences
 - Positive: Eliminates dual-write anomalies and protects against client retry storms.
-- Negative: Requires periodic outbox polling (with future Debezium CDC option tracked in the roadmap).
+- Negative: Requires periodic outbox polling in default `polling` mode. Low-latency dual-mode Debezium WAL CDC rollout and trade-offs are documented in [ADR-007: Dual-Mode Outbox Relay — Polling vs Debezium WAL CDC](ADR-007-debezium-cdc-outbox-relay.md).
