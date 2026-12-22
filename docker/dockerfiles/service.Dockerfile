@@ -33,7 +33,7 @@ ARG SERVER_PORT=8080
 
 LABEL org.opencontainers.image.title="${SERVICE_NAME}" \
       org.opencontainers.image.description="NexusPay Financial Ledger & Settlement Platform service" \
-      org.opencontainers.image.source="https://github.com/nexuspay/spring-boot-tech"
+      org.opencontainers.image.source="https://github.com/neolia-monu/spring-boot-tech"
 
 RUN addgroup -S -g 10001 appgroup \
     && adduser -S -u 10001 -G appgroup -h /app -s /sbin/nologin appuser
