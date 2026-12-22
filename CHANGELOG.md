@@ -8,10 +8,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Planned
-- `v0.2.0`: `auth-service` (OpenLDAP + OAuth2/JWT + Vault), `api-gateway` (Consul LB, Redis Rate Limit, Resilience4j CB, API versioning)
 - `v0.3.0`: `ledger-service` (CP, optimistic locking, idempotency, transactional outbox), `account-query-service` (AP, read replica, Redis cache-aside, CQRS + DLQ), HTTP+Kafka tracing & JSON logging
 - `v0.4.0`: `settlement-batch-service` (Spring Batch fault-tolerant reconciliation), Chaos Monkey 4.0.0 assaults, multi-stage Dockerfiles & GitHub Actions CI
 - `v1.0.0`: Full-stack verification, documentation polish, and GA release
+
+## [0.2.0] - 2026-12-22
+
+### Added
+- `auth-service` (`9000`): OpenLDAP (`dc=nexuspay,dc=io`) backed OAuth2 RS256 JWT token issuer (`POST /api/v1/auth/token`, `GET /.well-known/jwks.json`, `GET /api/v1/auth/me`) with Vault-configurable signing keys (ephemeral dev fallback), Consul discovery, Actuator, and OpenTelemetry tracing.
+- `api-gateway` (`8080`): Spring Cloud Gateway WebFlux edge router with Consul `lb://` routes, Redis reactive `RequestRateLimiter`, Resilience4j reactive Circuit Breaker returning RFC 7807 `503 Service Unavailable` fallbacks, OAuth2 JWT Resource Server validation, `X-API-Version: v1`, `X-Correlation-Id`, and W3C/B3 trace header propagation.
+
+### Verified
+- `mvn -B -pl common-lib,auth-service,api-gateway verify`: **30 passed, 0 failed, 0 errors, 0 skipped** (including real Testcontainers 2.0.5 `osixia/openldap:1.5.0` and `redis:7-alpine` ITs).
+- Aligned `auth-service` port and issuer-uri to `9000` matching `config-repo/auth-service.yml` and Prometheus scrape targets.
 
 ## [0.1.0] - 2026-12-22
 
