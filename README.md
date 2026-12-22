@@ -4,6 +4,7 @@
 [![Release](https://img.shields.io/github/v/release/neolia-monu/spring-boot-tech)](https://github.com/neolia-monu/spring-boot-tech/releases)
 [![Java 21](https://img.shields.io/badge/Java-21%20LTS-orange.svg)](https://openjdk.org/jeps/444)
 [![Spring Boot 4.2.1](https://img.shields.io/badge/Spring%20Boot-4.2.1-6DB33F.svg)](https://spring.io/projects/spring-boot)
+[![Tests](https://img.shields.io/badge/tests-120%2F120%20passing-brightgreen.svg)](docs/testing.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 Cloud-native reference microservices platform on **Java 21**, **Spring Boot 4.2.1**, **Spring Cloud 2026.0.1 (Paddington)**, and **Spring AI 2.1.1** demonstrating **DDIA / CAP trade-offs**, **Transactional Outbox + Debezium WAL CDC**, **gRPC**, **Apollo Federation v2 GraphQL**, **Distributed Sagas**, **Zero-Trust Security**, **Kubernetes Helm/Istio**, and **Twelve-Factor App** practices.

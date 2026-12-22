@@ -15,22 +15,23 @@ NexusPay enforces **strict TDD** (`test(...)` commit before `feat(...)` commit),
 
 > **Prerequisite for `*IT.java`**: Docker Desktop / Docker Engine must be running. Maven Failsafe runs `**/*IT.java` during `verify`; Surefire runs `**/*Test.java` and `**/*Tests.java` during `test`.
 
-## 2. Full 12-Module Test Matrix
+## 2. Full 12-Module Test Matrix (`v2.0.0` Verified: **120/120 Passed — 105 Unit + 15 IT**)
 
-| Module | Unit Tests (`*Test.java`) | Integration Tests (`*IT.java` — Testcontainers `2.0.5`) | Backing Containers Used |
-| :--- | :--- | :--- | :--- |
-| `common-lib` | API constants, RFC 7807 `ApiProblemFactory`, `OutboxEvent` & idempotency contracts | — | — |
-| `grpc-contracts` | Protobuf codegen & schema compilation | — | — *(added in `v1.2.0`)* |
-| `config-server` | Context & profile loading | `VaultConfigIntegrationIT` | `hashicorp/vault:1.18` |
-| `discovery-server` | Eureka server config & smoke checks | — | — |
-| `auth-service` | `RsaKeyProviderTest`, `TokenServiceTest`, `AuthControllerTest` | `AuthServiceOpenLdapIT` | `osixia/openldap:1.5.0` |
-| `api-gateway` | `CorrelationAndVersionFilterTest`, `GatewaySecurityAndFallbackTest` | `RedisRateLimiterIT` | `redis:7-alpine` |
-| `ledger-service` | `LedgerControllerTest`, `LedgerServiceUnitTest`, `OutboxRelayPublisherTest`, `OutboxModeConfigurationTest`, `DebeziumConnectorConfigTest`, gRPC server tests (`v1.2.0`) | `LedgerServiceIntegrationIT`, `DebeziumOutboxCdcIT` | `postgres:16-alpine`, `apache/kafka:3.9.0`, `quay.io/debezium/connect:2.7.3.Final` |
-| `account-query-service` | `AccountQueryControllerTest`, `AccountProjectionServiceTest`, `AccountQueryServiceTest`, gRPC client tests (`v1.2.0`) | `AccountQueryServiceIntegrationIT` | `postgres:16-alpine`, `redis:7-alpine`, `apache/kafka:3.9.0` |
-| `settlement-batch-service` | `SettlementItemProcessorTest` | `DailySettlementJobIT`, `ChaosResilienceIntegrationIT` | `postgres:16-alpine` + Chaos Monkey `4.0.0` |
-| `graphql-gateway` | `GraphQlFederationTest`, `GraphQlSecurityAndLimitsTest`, `GraphQlResilienceTest` | — | — *(added in `v1.3.0`)* |
-| `fraud-scoring-service` | Rule engine, Spring AI `ChatClient` scoring, CB fallback | Fraud Kafka-to-Postgres-to-alert IT | `postgres:16-alpine`, `apache/kafka:3.9.0` *(added in `v1.4.0`)* |
-| `saga-orchestrator-service` | Happy path, debit failure, external rail reverse compensation, idempotency replay | Saga durable step log & Kafka event IT | `postgres:16-alpine`, `apache/kafka:3.9.0` *(added in `v1.4.0`)* |
+| Module | Unit Tests (`*Test.java`) | Integration Tests (`*IT.java` — Testcontainers `2.0.5`) | Count | Backing Containers Used |
+| :--- | :--- | :--- | :---: | :--- |
+| `common-lib` | API constants, RFC 7807 `ApiProblemFactory`, `OutboxEvent` & idempotency contracts | — | **9 unit** | — |
+| `grpc-contracts` | Protobuf codegen (`protoc:4.36.2`, 13 messages) & `LedgerGrpcServiceGrpc` compilation | — | **compiled** | — *(added in `v1.2.0`)* |
+| `config-server` | Context & profile loading | `VaultConfigIntegrationIT` | **3 unit + 1 IT** | `hashicorp/vault:1.18` |
+| `discovery-server` | Eureka server config & smoke checks | — | **2 unit** | — |
+| `auth-service` | `RsaKeyProviderTest`, `TokenServiceTest`, `AuthControllerTest` | `AuthServiceOpenLdapIT` | **9 unit + 3 IT** | `osixia/openldap:1.5.0` |
+| `api-gateway` | `CorrelationAndVersionFilterTest`, `GatewaySecurityAndFallbackTest` | `RedisRateLimiterIT` | **8 unit + 1 IT** | `redis:7-alpine` |
+| `ledger-service` | `LedgerControllerTest`, `LedgerServiceUnitTest`, `OutboxRelayPublisherTest`, `OutboxModeConfigurationTest`, `DebeziumConnectorConfigTest`, `LedgerGrpcServerTest` | `LedgerServiceIntegrationIT`, `DebeziumOutboxCdcIT` | **22 unit + 3 IT** | `postgres:16-alpine`, `apache/kafka:3.9.0`, `quay.io/debezium/connect:2.7.3.Final` |
+| `account-query-service` | `AccountQueryControllerTest`, `AccountProjectionServiceTest`, `AccountQueryServiceTest`, `LedgerGrpcClientTest`, `GrpcTransportSmokeTest` | `AccountQueryServiceIntegrationIT` | **17 unit + 1 IT** | `postgres:16-alpine`, `redis:7-alpine`, `apache/kafka:3.9.0` |
+| `settlement-batch-service` | `SettlementItemProcessorTest` | `DailySettlementJobIT`, `ChaosResilienceIntegrationIT` | **7 unit + 4 IT** | `postgres:16-alpine` + Chaos Monkey `4.0.0` |
+| `graphql-gateway` | `GraphQlFederationTest`, `GraphQlSecurityAndLimitsTest`, `GraphQlResilienceTest` | — | **12 unit** | — *(added in `v1.3.0`)* |
+| `fraud-scoring-service` | `DeterministicFraudRuleEngineTest`, `AiAnomalyEvaluatorTest`, `FraudScoringServiceTest` | `FraudScoringServiceIntegrationIT` | **11 unit + 1 IT** | `postgres:16-alpine`, `apache/kafka:3.9.0` *(added in `v1.4.0`)* |
+| `saga-orchestrator-service` | `CrossBorderSagaOrchestratorTest` | `SagaOrchestratorServiceIntegrationIT` | **5 unit + 1 IT** | `postgres:16-alpine`, `apache/kafka:3.9.0` *(added in `v1.4.0`)* |
+| **Total** | **105 unit tests** | **15 real Testcontainers `2.0.5` ITs** | **120 / 120** | **0 failed, 0 errors, 0 skipped** |
 
 ## 3. Spring Boot 4 & Testcontainers 2 Conventions
 

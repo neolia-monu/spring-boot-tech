@@ -7,8 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Planned (`v2.0.0`)
-- Final GA sign-off after full 12-module Maven reactor (`mvn -B verify`), cross-platform DX validation, and worktree cleanup.
+### Future Roadmap
+- See open issues under the `Future Roadmap` milestone (Multi-Region Active-Active Replication & DR Drills, OpenTelemetry eBPF Profiling & Chaos Mesh, AsyncAPI Event Catalog & Consumer-Driven Contract Testing).
+
+## [2.0.0] - 2026-12-22
+
+### Added
+- **Cross-Platform Unix/macOS & Windows DX**: Maven Wrapper (`mvnw`, `mvnw.cmd`, `.mvn/`), LF Bash 3.2-safe scripts (`scripts/{chaos-demo,setup-github-project,dev-up,dev-down}.sh`, `perf/run-benchmark.sh`), root `Makefile`, `.gitattributes` LF rules, and CI checks (`./mvnw -B verify`, `docker compose` default + `cdc`, `bash -n`, `azure/setup-helm@v4` lint/template).
+- **Comprehensive GitHub Issue Templates**: 6 structured YAML forms (`config.yml`, `feature-request.yml`, `adr-proposal.yml`, `chore-infra.yml`, updated `bug-report.yml` & `user-story.yml`) plus updated `PULL_REQUEST_TEMPLATE.md`.
+- **12-Factor Compliance Audit & Open-Source Documentation**: [docs/twelve-factor.md](docs/twelve-factor.md) (honest I–XII audit with file evidence), [docs/ddia-and-cap.md](docs/ddia-and-cap.md), [docs/testing.md](docs/testing.md) (verified 120/120 12-module matrix), [docs/references.md](docs/references.md), updated [docs/architecture.md](docs/architecture.md), and minimized open-source `README.md` (74 lines).
+- **Global Platform Config**: Updated `config-repo/application.yml` with `server.shutdown: graceful`, `spring.lifecycle.timeout-per-shutdown-phase: 30s`, and `logging.structured.format.console: logstash`.
+
+### Verified
+- **Full 12-Module Maven Reactor (`.\mvnw.cmd -B verify`)**: **120/120 passed, 0 failed, 0 errors, 0 skipped** (**105 unit + 15 real Testcontainers `2.0.5` ITs**, 13/13 reactor projects `SUCCESS`, 4m47s).
+  - `common-lib`: 9 unit · `grpc-contracts`: compiled (13 `protoc` messages + `LedgerGrpcServiceGrpc`) · `config-server`: 3 unit + 1 IT · `discovery-server`: 2 unit · `auth-service`: 9 unit + 3 IT · `api-gateway`: 8 unit + 1 IT · `ledger-service`: 22 unit + 3 IT · `account-query-service`: 17 unit + 1 IT · `settlement-batch-service`: 7 unit + 4 IT · `graphql-gateway`: 12 unit · `fraud-scoring-service`: 11 unit + 1 IT · `saga-orchestrator-service`: 5 unit + 1 IT.
+- Zero forbidden Boot 4 patterns across 218 `.java`/`.xml` files (0 `@MockBean`/`@SpyBean`, 0 `com.fasterxml.jackson.databind`, 0 legacy Testcontainers artifacts).
+- `docker-compose config --quiet` (default + `--profile cdc`) and `bash -n` across all 7 shell scripts exit `0`.
 
 ## [1.5.0] - 2026-12-22
 
