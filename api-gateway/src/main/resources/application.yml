@@ -1,0 +1,97 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: api-gateway
+  config:
+    import: optional:configserver:${CONFIG_SERVER_URL:http://localhost:8888}
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${JWK_SET_URI:http://localhost:9000/.well-known/jwks.json}
+  cloud:
+    consul:
+      host: ${CONSUL_HOST:localhost}
+      port: ${CONSUL_PORT:8500}
+      enabled: ${CONSUL_ENABLED:true}
+      discovery:
+        prefer-ip-address: true
+        health-check-path: /actuator/health
+        health-check-interval: 15s
+    vault:
+      enabled: false
+
+nexuspay:
+  gateway:
+    routes:
+      auth-uri: ${AUTH_SERVICE_URI:lb://auth-service}
+      ledger-uri: ${LEDGER_SERVICE_URI:lb://ledger-service}
+      accounts-uri: ${ACCOUNT_QUERY_SERVICE_URI:lb://account-query-service}
+      settlements-uri: ${SETTLEMENT_BATCH_SERVICE_URI:lb://settlement-batch-service}
+    rate-limit:
+      enabled: ${RATE_LIMIT_ENABLED:true}
+      replenish-rate: ${RATE_LIMIT_REPLENISH_RATE:20}
+      burst-capacity: ${RATE_LIMIT_BURST_CAPACITY:40}
+      requested-tokens: 1
+
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        sliding-window-size: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 3
+  timelimiter:
+    configs:
+      default:
+        timeout-duration: 3s
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      show-details: always
+      probes:
+        enabled: true
+  metrics:
+    tags:
+      platform: nexuspay
+      service: ${spring.application.name}
+  tracing:
+    sampling:
+      probability: 1.0
+  otlp:
+    tracing:
+      endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT:http://localhost:4318/v1/traces}
+
+logging:
+  pattern:
+    level: "%5p [${spring.application.name:},%X{traceId:-},%X{spanId:-},%X{correlationId:-}]"
+
+---
+spring:
+  config:
+    activate:
+      on-profile: vault
+    import: optional:vault://
+  cloud:
+    vault:
+      enabled: true
+      uri: ${VAULT_ADDR:http://localhost:8200}
+      authentication: TOKEN
+      token: ${VAULT_TOKEN:nexuspay-dev-token}
+      kv:
+        enabled: true
+        backend: secret
+        default-context: api-gateway
+        application-name: api-gateway
