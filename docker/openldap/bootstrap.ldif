@@ -1,0 +1,61 @@
+# NexusPay OpenLDAP Directory Seed (DEV ONLY)
+dn: ou=people,dc=nexuspay,dc=io
+objectClass: organizationalUnit
+ou: people
+
+dn: ou=groups,dc=nexuspay,dc=io
+objectClass: organizationalUnit
+ou: groups
+
+dn: uid=alice,ou=people,dc=nexuspay,dc=io
+objectClass: inetOrgPerson
+objectClass: organizationalPerson
+objectClass: person
+objectClass: top
+uid: alice
+cn: Alice Trader
+sn: Trader
+mail: alice@nexuspay.io
+userPassword: alice-dev-password
+
+dn: uid=bob,ou=people,dc=nexuspay,dc=io
+objectClass: inetOrgPerson
+objectClass: organizationalPerson
+objectClass: person
+objectClass: top
+uid: bob
+cn: Bob Analyst
+sn: Analyst
+mail: bob@nexuspay.io
+userPassword: bob-dev-password
+
+dn: uid=settlement-svc,ou=people,dc=nexuspay,dc=io
+objectClass: inetOrgPerson
+objectClass: organizationalPerson
+objectClass: person
+objectClass: top
+uid: settlement-svc
+cn: Settlement Service
+sn: Service
+mail: settlement@nexuspay.io
+userPassword: settlement-dev-password
+
+dn: cn=ROLE_ADMIN,ou=groups,dc=nexuspay,dc=io
+objectClass: groupOfUniqueNames
+cn: ROLE_ADMIN
+uniqueMember: uid=alice,ou=people,dc=nexuspay,dc=io
+
+dn: cn=ROLE_TRADER,ou=groups,dc=nexuspay,dc=io
+objectClass: groupOfUniqueNames
+cn: ROLE_TRADER
+uniqueMember: uid=alice,ou=people,dc=nexuspay,dc=io
+
+dn: cn=ROLE_USER,ou=groups,dc=nexuspay,dc=io
+objectClass: groupOfUniqueNames
+cn: ROLE_USER
+uniqueMember: uid=bob,ou=people,dc=nexuspay,dc=io
+
+dn: cn=ROLE_SERVICE,ou=groups,dc=nexuspay,dc=io
+objectClass: groupOfUniqueNames
+cn: ROLE_SERVICE
+uniqueMember: uid=settlement-svc,ou=people,dc=nexuspay,dc=io
