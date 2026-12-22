@@ -83,7 +83,9 @@ nexuspay:
     cap-mode: CP
     idempotency-ttl-hours: 24
     outbox:
+      mode: ${OUTBOX_MODE:polling}
       topic: ledger.events.v1
       poll-interval-ms: 1000
       batch-size: 50
       max-retries: 5
+      publication-name: nexuspay_outbox_pub

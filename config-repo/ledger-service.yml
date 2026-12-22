@@ -24,6 +24,8 @@ nexuspay:
   ledger:
     cap-mode: CP
     outbox:
+      mode: ${OUTBOX_MODE:polling}
       topic: ledger.events.v1
       poll-interval-ms: 1000
       batch-size: 50
+      publication-name: nexuspay_outbox_pub
