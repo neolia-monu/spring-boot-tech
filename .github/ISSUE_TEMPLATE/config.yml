@@ -1,0 +1,14 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Architecture Overview
+    url: https://github.com/neolia-monu/spring-boot-tech/blob/main/docs/architecture.md
+    about: System topology, Mermaid diagrams, and 12-module catalog
+  - name: Twelve-Factor Compliance Audit
+    url: https://github.com/neolia-monu/spring-boot-tech/blob/main/docs/twelve-factor.md
+    about: Honest audit of Factors I-XII with file evidence and caveats
+  - name: Architecture Decision Records (ADRs)
+    url: https://github.com/neolia-monu/spring-boot-tech/tree/main/docs/adr
+    about: Review existing ADRs (ADR-001 through ADR-009) before proposing changes
+  - name: Security Policy
+    url: https://github.com/neolia-monu/spring-boot-tech/blob/main/SECURITY.md
+    about: Report security vulnerabilities privately (do NOT open public issues)

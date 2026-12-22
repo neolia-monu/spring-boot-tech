@@ -1,0 +1,22 @@
+apiVersion: v2
+name: nexuspay
+description: Umbrella Helm chart for the NexusPay Financial Ledger & Settlement Platform (10 runnable Spring Boot 4 microservices + Istio service mesh)
+type: application
+version: 1.5.0
+appVersion: "2.0.0"
+home: https://github.com/neolia-monu/spring-boot-tech
+sources:
+  - https://github.com/neolia-monu/spring-boot-tech
+keywords:
+  - spring-boot
+  - microservices
+  - fintech
+  - ledger
+  - cqrs
+  - kafka
+  - grpc
+  - graphql
+  - istio
+maintainers:
+  - name: NexusPay Maintainers
+    url: https://github.com/neolia-monu/spring-boot-tech

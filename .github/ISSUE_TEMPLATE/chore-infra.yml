@@ -1,0 +1,43 @@
+name: Chore / Infrastructure / Dependency Upgrade
+description: Request CI, Helm/Istio, Docker Compose, script, or dependency upgrade work
+title: "[Chore] "
+labels: ["chore", "infrastructure"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Dependency / BOM Upgrade (Boot / Cloud / AI / Testcontainers)
+        - CI / GitHub Actions
+        - Docker Compose / Backing Services
+        - Kubernetes Helm / Istio
+        - Cross-Platform Scripts / Makefile / Maven Wrapper
+        - Observability / Security Config
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Scope & Motivation
+      placeholder: Describe what needs updating and why.
+    validations:
+      required: true
+  - type: checkboxes
+    id: platforms
+    attributes:
+      label: Target Operating Systems
+      options:
+        - label: Linux
+        - label: macOS
+        - label: Windows
+  - type: checkboxes
+    id: verification
+    attributes:
+      label: Verification Checklist
+      options:
+        - label: "`./mvnw -B verify` passes"
+        - label: "`docker compose config --quiet` (default + `--profile cdc`) passes"
+        - label: "`bash -n` passes on modified shell scripts"
+        - label: "`helm lint` and `helm template` pass (if `deploy/` touched)"
+        - label: Documentation updated if commands or defaults changed

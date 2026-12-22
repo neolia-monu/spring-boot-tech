@@ -1,0 +1,67 @@
+name: Feature Request / Roadmap Proposal
+description: Propose a new capability aligned with NexusPay architecture, DDIA/CAP, and 12-Factor principles
+title: "[Feature] "
+labels: ["enhancement", "tdd"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for proposing a NexusPay feature! Please check existing [ADRs](https://github.com/neolia-monu/spring-boot-tech/tree/main/docs/adr) and the [roadmap](https://github.com/neolia-monu/spring-boot-tech/issues) before submitting.
+  - type: dropdown
+    id: module
+    attributes:
+      label: Primary Target Module
+      options:
+        - common-lib
+        - grpc-contracts
+        - config-server
+        - discovery-server
+        - auth-service
+        - api-gateway
+        - ledger-service
+        - account-query-service
+        - settlement-batch-service
+        - graphql-gateway
+        - fraud-scoring-service
+        - saga-orchestrator-service
+        - deploy/helm/nexuspay
+        - perf / benchmarks
+        - docs / DX
+        - New module
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem Statement & Value
+      placeholder: What problem does this solve, and why does it belong in NexusPay?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Design
+      placeholder: Outline APIs, Kafka events, schemas, or Helm/mesh changes.
+    validations:
+      required: true
+  - type: checkboxes
+    id: principles
+    attributes:
+      label: Architecture Alignment (DDIA / CAP / 12-Factor)
+      options:
+        - label: Explicitly identifies CAP posture (CP write path vs AP read path / sidecar)
+        - label: Preserves idempotency and transactional outbox / saga guarantees
+        - label: Follows Twelve-Factor App principles (externalized config, statelessness, graceful shutdown, structured logs)
+        - label: Maintains Spring Boot 4.2.1 / Spring Cloud 2026.0.1 / Jackson 3 conventions
+        - label: Includes cross-platform support (Linux / macOS / Windows)
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance Criteria & TDD Plan
+      placeholder: |
+        - [ ] Red commit (`test(scope): ...`)
+        - [ ] Green commit (`feat(scope): ...`)
+        - [ ] Real Testcontainers IT (if backing service touched)
+        - [ ] Documentation / ADR updated
+    validations:
+      required: true

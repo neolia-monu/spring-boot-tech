@@ -1,0 +1,65 @@
+{{- if .Values.istio.enabled }}
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: nexuspay-ingress
+  labels:
+    {{- include "nexuspay.labels" . | nindent 4 }}
+spec:
+  hosts:
+    {{- toYaml .Values.istio.gateway.hosts | nindent 4 }}
+  gateways:
+    - {{ .Values.istio.gateway.name }}
+  http:
+    - match:
+        - uri:
+            prefix: /graphql
+      timeout: {{ .Values.istio.virtualService.timeout }}
+      retries:
+        attempts: {{ .Values.istio.virtualService.retries.attempts }}
+        perTryTimeout: {{ .Values.istio.virtualService.retries.perTryTimeout }}
+        retryOn: {{ .Values.istio.virtualService.retries.retryOn }}
+      route:
+        - destination:
+            host: graphql-gateway
+            port:
+              number: {{ .Values.services | dig "graphql-gateway" "port" 8084 }}
+    - match:
+        - uri:
+            prefix: /
+      timeout: {{ .Values.istio.virtualService.timeout }}
+      retries:
+        attempts: {{ .Values.istio.virtualService.retries.attempts }}
+        perTryTimeout: {{ .Values.istio.virtualService.retries.perTryTimeout }}
+        retryOn: {{ .Values.istio.virtualService.retries.retryOn }}
+      route:
+        - destination:
+            host: api-gateway
+            port:
+              number: {{ .Values.services | dig "api-gateway" "port" 8080 }}
+---
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: {{ printf "%s-canary" .Values.istio.canary.targetService }}
+  labels:
+    {{- include "nexuspay.labels" . | nindent 4 }}
+spec:
+  hosts:
+    - {{ .Values.istio.canary.targetService }}
+  http:
+    - timeout: {{ .Values.istio.virtualService.timeout }}
+      retries:
+        attempts: {{ .Values.istio.virtualService.retries.attempts }}
+        perTryTimeout: {{ .Values.istio.virtualService.retries.perTryTimeout }}
+        retryOn: {{ .Values.istio.virtualService.retries.retryOn }}
+      route:
+        - destination:
+            host: {{ .Values.istio.canary.targetService }}
+            subset: v1
+          weight: {{ .Values.istio.canary.stableWeight }}
+        - destination:
+            host: {{ .Values.istio.canary.targetService }}
+            subset: v2
+          weight: {{ .Values.istio.canary.canaryWeight }}
+{{- end }}

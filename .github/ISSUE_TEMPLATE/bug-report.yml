@@ -3,11 +3,37 @@ description: Report a bug or regression in NexusPay
 title: "[Bug] "
 labels: ["bug"]
 body:
-  - type: input
+  - type: dropdown
     id: module
     attributes:
       label: Affected Module
-      placeholder: e.g., config-server, ledger-service, docker-compose
+      options:
+        - common-lib
+        - grpc-contracts
+        - config-server
+        - discovery-server
+        - auth-service
+        - api-gateway
+        - ledger-service
+        - account-query-service
+        - settlement-batch-service
+        - graphql-gateway
+        - fraud-scoring-service
+        - saga-orchestrator-service
+        - docker-compose / infra
+        - deploy/helm/nexuspay
+        - scripts / Makefile / mvnw
+        - perf / benchmarks
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating System
+      options:
+        - Linux
+        - macOS
+        - Windows
     validations:
       required: true
   - type: textarea
@@ -28,5 +54,12 @@ body:
   - type: textarea
     id: env
     attributes:
-      label: Environment
-      placeholder: OS, Java version, Maven version, Docker version
+      label: Environment Details
+      placeholder: OS version, Java version, Maven/mvnw version, Docker/Compose version, Helm version
+  - type: checkboxes
+    id: confirms
+    attributes:
+      label: Pre-Submit Checks
+      options:
+        - label: I searched existing issues and verified this is not a duplicate
+        - label: No secrets, tokens, or real credentials are included in logs pasted above
