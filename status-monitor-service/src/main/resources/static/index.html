@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>NexusPay — Internal Ops Status Console</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="app-shell">
+    <header class="topbar">
+        <div class="brand-group">
+            <div class="logo-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2L4 5v6c0 5.5 3.8 10.7 8 12 4.2-1.3 8-6.5 8-12V5l-8-3z"/>
+                    <path d="M8.5 12.5l2.2 2.2 4.8-4.9"/>
+                </svg>
+            </div>
+            <div>
+                <div class="brand-row">
+                    <h1>NexusPay Status Console</h1>
+                    <span class="internal-badge">INTERNAL OPS ONLY</span>
+                </div>
+                <p class="subtitle">Air-gapped SRE health monitor &amp; Actuator telemetry aggregator &bull; Not routed through API Gateway</p>
+            </div>
+        </div>
+        <div class="topbar-actions">
+            <label class="refresh-control">
+                <span>Auto-refresh</span>
+                <select id="refreshIntervalSelect" aria-label="Auto refresh interval">
+                    <option value="10000" selected>10s</option>
+                    <option value="30000">30s</option>
+                    <option value="0">Off</option>
+                </select>
+            </label>
+            <button id="pollNowBtn" class="btn-primary" type="button">
+                <span class="btn-dot" aria-hidden="true"></span>
+                <span id="pollNowLabel">Poll Now</span>
+            </button>
+        </div>
+    </header>
+
+    <section id="platformBanner" class="platform-banner status-unknown" aria-live="polite">
+        <div class="banner-left">
+            <span class="status-pulse" aria-hidden="true"></span>
+            <div>
+                <div id="bannerTitle" class="banner-title">Initializing Health Checks...</div>
+                <div id="bannerSubtitle" class="banner-subtitle">Connecting to internal monitor API</div>
+            </div>
+        </div>
+        <div class="banner-meta">
+            <div class="meta-item">
+                <span class="meta-label">Last Poll</span>
+                <span id="lastPolledValue" class="meta-value mono">—</span>
+            </div>
+            <div class="meta-item">
+                <span class="meta-label">Poll Cycle</span>
+                <span id="pollCycleValue" class="meta-value mono">—</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="kpi-grid" aria-label="Platform health metrics">
+        <article class="kpi-card">
+            <span class="kpi-label">Total Services</span>
+            <strong id="kpiTotal" class="kpi-value mono">—</strong>
+            <span id="kpiTiersSub" class="kpi-sub">4 architectural tiers</span>
+        </article>
+        <article class="kpi-card kpi-up">
+            <span class="kpi-label">Operational (UP)</span>
+            <strong id="kpiUp" class="kpi-value mono">—</strong>
+            <span class="kpi-sub">Healthy Actuator probes</span>
+        </article>
+        <article class="kpi-card kpi-degraded">
+            <span class="kpi-label">Degraded</span>
+            <strong id="kpiDegraded" class="kpi-value mono">—</strong>
+            <span class="kpi-sub">OUT_OF_SERVICE / WARN</span>
+        </article>
+        <article class="kpi-card kpi-down">
+            <span class="kpi-label">Down</span>
+            <strong id="kpiDown" class="kpi-value mono">—</strong>
+            <span class="kpi-sub">HTTP 5xx or timeout</span>
+        </article>
+        <article class="kpi-card kpi-accent">
+            <span class="kpi-label">Platform Uptime</span>
+            <strong id="kpiUptime" class="kpi-value mono">—</strong>
+            <span id="kpiAvgLatency" class="kpi-sub mono">Avg latency: —</span>
+        </article>
+    </section>
+
+    <section class="toolbar" aria-label="Service filters">
+        <div class="search-wrap">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"/>
+                <path d="M20 20l-3.5-3.5"/>
+            </svg>
+            <input id="searchInput" type="search" placeholder="Filter by service name, ID, tier, or description..." autocomplete="off">
+        </div>
+        <select id="tierFilter" class="filter-select" aria-label="Filter by tier">
+            <option value="">All Tiers</option>
+        </select>
+        <div class="status-pills" role="group" aria-label="Filter by status">
+            <button type="button" class="pill active" data-status="">All</button>
+            <button type="button" class="pill" data-status="UP">UP</button>
+            <button type="button" class="pill" data-status="DEGRADED">DEGRADED</button>
+            <button type="button" class="pill" data-status="DOWN">DOWN</button>
+            <button type="button" class="pill" data-status="UNKNOWN">UNKNOWN</button>
+        </div>
+    </section>
+
+    <main id="tiersContainer" class="tiers-container">
+        <div class="empty-state">Loading service fleet telemetry...</div>
+    </main>
+
+    <section class="incidents-panel" aria-label="Live incident timeline">
+        <div class="panel-header">
+            <div>
+                <h2>Live Incident Timeline</h2>
+                <p>State transitions recorded by the aggregator ring buffer (newest first)</p>
+            </div>
+            <span id="incidentCountBadge" class="count-badge mono">0 events</span>
+        </div>
+        <div id="incidentsList" class="incidents-list">
+            <div class="empty-state subtle">No state transitions recorded yet.</div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <span>NexusPay Internal Operations &bull; Offline Console (Zero External CDN Assets)</span>
+        <span class="mono">Metrics: /actuator/prometheus &bull; API: /internal/api/v1/status</span>
+    </footer>
+</div>
+
+<div id="detailModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+        <div class="modal-header">
+            <div>
+                <div class="modal-title-row">
+                    <h3 id="modalTitle">Service Details</h3>
+                    <span id="modalStatusPill" class="status-badge">UNKNOWN</span>
+                </div>
+                <p id="modalSubtitle" class="mono"></p>
+            </div>
+            <button id="modalCloseBtn" class="btn-icon" type="button" aria-label="Close detail view">&times;</button>
+        </div>
+        <div id="modalBody" class="modal-body"></div>
+    </div>
+</div>
+
+<script src="/app.js"></script>
+</body>
+</html>

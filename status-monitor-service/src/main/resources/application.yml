@@ -1,0 +1,115 @@
+server:
+  port: 8095
+  shutdown: graceful
+
+spring:
+  application:
+    name: status-monitor-service
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+  threads:
+    virtual:
+      enabled: true
+  cloud:
+    consul:
+      enabled: ${CONSUL_ENABLED:false}
+      host: ${CONSUL_HOST:localhost}
+      port: ${CONSUL_PORT:8500}
+      discovery:
+        enabled: ${CONSUL_ENABLED:false}
+        prefer-ip-address: true
+        health-check-path: /actuator/health
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      show-details: always
+      probes:
+        enabled: true
+  metrics:
+    tags:
+      platform: nexuspay
+      service: ${spring.application.name}
+  tracing:
+    sampling:
+      probability: 1.0
+  otlp:
+    tracing:
+      endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT:http://localhost:4318/v1/traces}
+
+logging:
+  structured:
+    format:
+      console: logstash
+
+nexuspay:
+  monitor:
+    polling-enabled: ${STATUS_POLLING_ENABLED:true}
+    poll-interval: ${STATUS_POLL_INTERVAL:15s}
+    initial-delay: ${STATUS_INITIAL_DELAY:1s}
+    request-timeout: ${STATUS_REQUEST_TIMEOUT:2s}
+    history-size: 60
+    max-incidents: 200
+    security:
+      username: ${INTERNAL_OPS_USERNAME:ops}
+      password: ${INTERNAL_OPS_PASSWORD:nexuspay-ops-dev}
+      api-key: ${INTERNAL_MONITOR_API_KEY:nexuspay-internal-monitor-dev-key}
+    targets:
+      # Tier: Edge
+      - id: api-gateway
+        name: API Gateway
+        tier: Edge
+        url: ${TARGET_API_GATEWAY_URL:http://localhost:8080}
+        description: Spring Cloud Gateway MVC edge router, rate limiter, and JWT verification
+      - id: graphql-gateway
+        name: GraphQL Gateway
+        tier: Edge
+        url: ${TARGET_GRAPHQL_GATEWAY_URL:http://localhost:8084}
+        description: Spring for GraphQL BFF aggregating ledger accounts and transfers
+      # Tier: Core Domain
+      - id: ledger-service
+        name: Ledger Service
+        tier: Core Domain
+        url: ${TARGET_LEDGER_SERVICE_URL:http://localhost:8081}
+        description: CP double-entry financial ledger with outbox and idempotency
+      - id: account-query-service
+        name: Account Query Service
+        tier: Core Domain
+        url: ${TARGET_ACCOUNT_QUERY_SERVICE_URL:http://localhost:8082}
+        description: CQRS read projection materialized from Kafka ledger events
+      - id: settlement-batch-service
+        name: Settlement Batch Service
+        tier: Core Domain
+        url: ${TARGET_SETTLEMENT_BATCH_SERVICE_URL:http://localhost:8083}
+        description: Spring Batch nightly settlement reconciliation and clearing
+      # Tier: AI & Orchestration
+      - id: fraud-scoring-service
+        name: Fraud Scoring Service
+        tier: AI & Orchestration
+        url: ${TARGET_FRAUD_SCORING_SERVICE_URL:http://localhost:8085}
+        description: AP Kafka sidecar with deterministic rules and Spring AI anomaly scoring
+      - id: saga-orchestrator-service
+        name: Saga Orchestrator Service
+        tier: AI & Orchestration
+        url: ${TARGET_SAGA_ORCHESTRATOR_SERVICE_URL:http://localhost:8086}
+        description: Durable cross-border transfer saga with compensation and retries
+      # Tier: Platform Infra
+      - id: config-server
+        name: Config Server
+        tier: Platform Infra
+        url: ${TARGET_CONFIG_SERVER_URL:http://localhost:8888}
+        description: Spring Cloud Config centralized configuration repository
+      - id: discovery-server
+        name: Discovery Server
+        tier: Platform Infra
+        url: ${TARGET_DISCOVERY_SERVER_URL:http://localhost:8761}
+        description: Service registry and health catalog
+      - id: auth-service
+        name: Auth Service
+        tier: Platform Infra
+        url: ${TARGET_AUTH_SERVICE_URL:http://localhost:9000}
+        description: OAuth2 JWT token issuer and JWKS endpoint
