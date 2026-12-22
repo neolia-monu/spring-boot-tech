@@ -22,6 +22,9 @@ spring:
   threads:
     virtual:
       enabled: true
+  grpc:
+    server:
+      port: ${GRPC_SERVER_PORT:9091}
   datasource:
     url: jdbc:postgresql://${POSTGRES_PRIMARY_HOST:localhost}:${POSTGRES_PRIMARY_PORT:5432}/${POSTGRES_DB:nexuspay}
     username: ${POSTGRES_USER:nexuspay}

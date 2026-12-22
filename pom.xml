@@ -30,6 +30,7 @@
 
     <modules>
         <module>common-lib</module>
+        <module>grpc-contracts</module>
         <module>config-server</module>
         <module>discovery-server</module>
         <module>auth-service</module>
@@ -52,6 +53,12 @@
             <dependency>
                 <groupId>io.nexuspay</groupId>
                 <artifactId>common-lib</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>io.nexuspay</groupId>
+                <artifactId>grpc-contracts</artifactId>
                 <version>${project.version}</version>
             </dependency>
 
