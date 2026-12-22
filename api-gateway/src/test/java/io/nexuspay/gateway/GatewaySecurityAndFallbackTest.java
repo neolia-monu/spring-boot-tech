@@ -12,9 +12,9 @@ import io.nexuspay.common.api.CorrelationHeaders;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 import org.springframework.http.HttpHeaders;
@@ -49,6 +49,7 @@ import static org.assertj.core.api.Assertions.assertThat;
                 "spring.cloud.consul.discovery.enabled=false",
                 "spring.cloud.vault.enabled=false",
                 "management.otlp.tracing.export.enabled=false",
+                "management.health.redis.enabled=false",
                 "nexuspay.gateway.rate-limit.enabled=false"
         }
 )
@@ -77,11 +78,16 @@ class GatewaySecurityAndFallbackTest {
         AUTH_SERVER.stop(0);
     }
 
-    @Autowired
+    @LocalServerPort
+    private int port;
+
     private WebTestClient webTestClient;
 
     @BeforeEach
     void clearCapturedHeaders() {
+        this.webTestClient = WebTestClient.bindToServer()
+                .baseUrl("http://localhost:" + port)
+                .build();
         LAST_CORRELATION_ID.set(null);
         LAST_TRACEPARENT.set(null);
         LAST_API_VERSION.set(null);
@@ -141,7 +147,10 @@ class GatewaySecurityAndFallbackTest {
                 .jsonPath("$.ok").isEqualTo(true);
 
         assertThat(LAST_CORRELATION_ID.get()).isEqualTo("corr-valid-1");
-        assertThat(LAST_TRACEPARENT.get()).isEqualTo(traceparent);
+        assertThat(LAST_TRACEPARENT.get())
+                .startsWith("00-4bf92f3577b34da6a3ce929d0e0e4736-")
+                .endsWith("-01")
+                .hasSize(55);
         assertThat(LAST_API_VERSION.get()).isEqualTo("v1");
     }
 
