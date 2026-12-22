@@ -74,7 +74,9 @@ class AccountQueryServiceIntegrationIT {
             .withExposedPorts(6379);
 
     @Container
-    static final KafkaContainer KAFKA = new KafkaContainer("apache/kafka:3.9.0");
+    static final KafkaContainer KAFKA = new KafkaContainer("apache/kafka:3.9.0")
+            // Work around Kafka 3.9.0 KRaft StorageTool rejecting 0.0.0.0 on CONTROLLER listener
+            .withEnv("KAFKA_LISTENERS", "PLAINTEXT://0.0.0.0:9092,BROKER://0.0.0.0:9093,CONTROLLER://localhost:9094");
 
     @DynamicPropertySource
     static void configureProperties(DynamicPropertyRegistry registry) {

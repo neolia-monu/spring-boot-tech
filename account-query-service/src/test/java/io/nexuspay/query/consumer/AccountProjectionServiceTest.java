@@ -105,7 +105,7 @@ class AccountProjectionServiceTest {
         verify(transferHistoryRepository).saveAll(historyCaptor.capture());
         assertThat(historyCaptor.getValue()).hasSize(2);
         verify(processedEventRepository).save(any(ProcessedEventEntity.class));
-        verify(accountCacheService).warmBalance(any(AccountProjectionEntity.class));
+        verify(accountCacheService, org.mockito.Mockito.times(2)).warmBalance(any(AccountProjectionEntity.class));
         verify(accountCacheService).evictStatement(sourceId);
         verify(accountCacheService).evictStatement(destId);
     }
