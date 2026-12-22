@@ -8,9 +8,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Planned
-- `v0.3.0`: `ledger-service` (CP, optimistic locking, idempotency, transactional outbox), `account-query-service` (AP, read replica, Redis cache-aside, CQRS + DLQ), HTTP+Kafka tracing & JSON logging
 - `v0.4.0`: `settlement-batch-service` (Spring Batch fault-tolerant reconciliation), Chaos Monkey 4.0.0 assaults, multi-stage Dockerfiles & GitHub Actions CI
 - `v1.0.0`: Full-stack verification, documentation polish, and GA release
+
+## [0.3.0] - 2026-12-22
+
+### Added
+- `ledger-service` (`8081`, CP write model): Double-entry payment ledger backed by PostgreSQL Primary + Flyway, `@Version` optimistic locking (`409 Conflict` on exhaustion), `X-Idempotency-Key` replay/dedup, Transactional Outbox (`outbox_events`) + `OutboxRelayPublisher` to Kafka `ledger.events.v1`, Boot 4 native `@EnableResilientMethods`/`@Retryable`/`@ConcurrencyLimit`, Resilience4j `@CircuitBreaker`, Chaos Monkey `4.0.0` (`chaos-monkey` profile), OTel tracing, and structured JSON (`logstash`) logging.
+- `account-query-service` (`8082`, AP/CQRS read model): PostgreSQL Read Replica projections + Flyway, idempotent Kafka consumer with DLQ (`ledger.events.v1.dlq`), Redis cache-aside with TTL and freshness metadata, LoadBalancer `RestClient` calling `ledger-service` wrapped in Resilience4j `@CircuitBreaker` + `@Bulkhead` falling back to stale cache (`CAP-Mode: AP-Fallback`), distributed tracing across HTTP & Kafka, structured JSON logging, and Chaos Monkey `4.0.0` (`chaos-monkey` profile).
+
+### Fixed & Verified
+- Updated `config-repo/account-query-service.yml` to target Redis master (`REDIS_MASTER_PORT:6379`) for cache-aside writes, with optional read-replica properties documented separately.
+- `mvn -B -pl common-lib,ledger-service,account-query-service verify`: **35 passed, 0 failed, 0 errors, 0 skipped** (real Testcontainers 2.0.5 `postgres:16-alpine`, `redis:7-alpine`, and `apache/kafka:3.9.0` ITs).
 
 ## [0.2.0] - 2026-12-22
 
