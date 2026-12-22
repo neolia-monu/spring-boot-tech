@@ -1,0 +1,14 @@
+server:
+  port: 9000
+
+spring:
+  ldap:
+    urls: ${LDAP_URL:ldap://localhost:389}
+    base: ${LDAP_BASE_DN:dc=nexuspay,dc=io}
+    username: ${LDAP_ADMIN_DN:cn=admin,dc=nexuspay,dc=io}
+    password: ${LDAP_ADMIN_PASSWORD:admin}
+
+nexuspay:
+  security:
+    issuer-uri: ${JWT_ISSUER_URI:http://localhost:9000}
+    access-token-ttl: 15m

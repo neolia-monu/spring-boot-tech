@@ -1,0 +1,29 @@
+server:
+  port: 8081
+
+spring:
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_PRIMARY_HOST:localhost}:${POSTGRES_PRIMARY_PORT:5432}/${POSTGRES_DB:nexuspay}
+    username: ${POSTGRES_USER:nexuspay}
+    password: ${POSTGRES_PASSWORD:nexuspay}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${JWT_ISSUER_URI:http://localhost:9000}
+
+nexuspay:
+  ledger:
+    cap-mode: CP
+    outbox:
+      topic: ledger.events.v1
+      poll-interval-ms: 1000
+      batch-size: 50

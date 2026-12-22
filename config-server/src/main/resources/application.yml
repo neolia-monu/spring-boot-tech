@@ -1,0 +1,51 @@
+server:
+  port: 8888
+
+spring:
+  application:
+    name: config-server
+  profiles:
+    active: native
+  cloud:
+    config:
+      server:
+        native:
+          search-locations: ${CONFIG_REPO_LOCATION:file:../config-repo,file:./config-repo}
+    vault:
+      enabled: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      show-details: always
+  tracing:
+    sampling:
+      probability: 1.0
+  otlp:
+    tracing:
+      endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT:http://localhost:4318/v1/traces}
+
+---
+spring:
+  config:
+    activate:
+      on-profile: vault
+  cloud:
+    config:
+      server:
+        vault:
+          host: ${VAULT_HOST:localhost}
+          port: ${VAULT_PORT:8200}
+          scheme: ${VAULT_SCHEME:http}
+          backend: secret
+          kv-version: 2
+          default-key: application
+          profile-separator: /
+    # Keep client-side VaultAutoConfiguration disabled on config-server so it does
+    # not clash with Config Server's SpringVaultClientConfiguration (`vaultClient` bean).
+    vault:
+      enabled: false
