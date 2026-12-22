@@ -10,6 +10,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Future Roadmap
 - See open issues under the `Future Roadmap` milestone (Multi-Region Active-Active Replication & DR Drills, OpenTelemetry eBPF Profiling & Chaos Mesh, AsyncAPI Event Catalog & Consumer-Driven Contract Testing).
 
+## [2.1.0] - 2026-12-22
+
+### Added
+- **Internal Health & Status Monitoring Service (`status-monitor-service:8095`, Closes #26)**:
+  - New 13th Spring Boot `4.2.1` Maven module (`status-monitor-service/`) + `config-repo/status-monitor-service.yml`, using Jackson 3 (`tools.jackson.databind`), paired `-test` starters, and 12-Factor defaults (`server.shutdown: graceful`, `30s`, `spring.threads.virtual.enabled: true`, `logstash`).
+  - **Internal-Only Access Control**: Not routed through `api-gateway`; protects `/`, static assets, and `/internal/api/**` behind `ROLE_INTERNAL_OPS` (Basic auth `ops` / `INTERNAL_OPS_PASSWORD` or `X-Internal-Monitor-Key` / `INTERNAL_MONITOR_API_KEY`), permits `/actuator/health` & `/actuator/prometheus` for cluster scraping, and injects `X-Robots-Tag: noindex, nofollow` and `X-Internal-Service: true` headers.
+  - **Concurrent Virtual-Thread Poller (`ServiceHealthPoller`) & Aggregator (`HealthStatusAggregator`)**: Concurrently polls all 10 NexusPay services across `Edge`, `Core Domain`, `AI & Orchestration`, and `Platform Infra` tiers using Java 21 virtual threads, computing overall status (`OPERATIONAL` | `DEGRADED` | `PARTIAL_OUTAGE` | `MAJOR_OUTAGE`), exact counts, uptime %, rolling 60-tick heartbeat history, avg/p95 latencies, sub-component chips, and a 200-entry state-transition Incident Log.
+  - **REST API & Prometheus Gauges**: Exposes `/internal/api/v1/status/{summary,services,services/{serviceId},poll,incidents}` and exports `nexuspay_service_up`, `nexuspay_service_health_latency_ms`, and `nexuspay_platform_services_{total,up,degraded,down}` gauges.
+  - **Offline Dark-Mode SRE Dashboard UI** (`src/main/resources/static/{index.html,styles.css,app.js}`): 100% air-gapped safe (zero external CDN URLs), with `INTERNAL OPS ONLY` badge, 5 KPI cards, tier-grouped service cards with 60-tick uptime bars, filters/search, manual `"Poll Now"` + auto-refresh, and live incident timeline.
+
+### Verified
+- `.\mvnw.cmd -B -pl common-lib,status-monitor-service verify`: **24/24 passed, 0 failed, 0 errors, 0 skipped** (`common-lib`: 9 unit; `status-monitor-service`: 14 unit across `InternalStatusControllerTest`, `InternalSecurityTest`, `HealthStatusAggregatorTest` + 1 real `StatusMonitorIntegrationIT`).
+- TDD verified: `707cb98 test(...)` precedes `a77ad07 feat(...)`; zero `@MockBean`/`@SpyBean`, zero `com.fasterxml.jackson.databind`, zero external URLs in static UI.
+
 ## [2.0.0] - 2026-12-22
 
 ### Added
